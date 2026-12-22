@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import Classic from "@/pages/Classic";
+import Workspace from "@/pages/Workspace";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -12,6 +13,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Classic} />
       <Route path="/classic" component={Classic} />
+      <Route path="/room" component={Workspace} />
       <Route component={NotFound} />
     </Switch>
   );

@@ -957,3 +957,41 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ============ 3D workspace ============ */
+.room-hotspot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 12px;
+  cursor: pointer;
+  outline: none;
+  transition: box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+.room-hotspot:hover,
+.room-hotspot:focus-visible {
+  background-color: rgb(255 200 130 / 0.06);
+  box-shadow: 0 0 0 2px rgb(255 214 160 / 0.75), 0 0 32px rgb(255 180 100 / 0.35);
+}
+
+.room-hotspot-name {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgb(12 12 18 / 0.88);
+  color: #fff;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.room-hotspot:hover .room-hotspot-name,
+.room-hotspot:focus-visible .room-hotspot-name {
+  opacity: 1;
+}

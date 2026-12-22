@@ -5,7 +5,8 @@ const SUB = "AI Engineer • Computer Vision • Agentic AI";
 const EXIT_AT = 2100;
 const UNMOUNT_AT = 2900;
 
-export default function IntroSplash() {
+/** `dismissed` ends the splash at once, for visitors who already chose where to go. */
+export default function IntroSplash({ dismissed = false }: { dismissed?: boolean }) {
   const [phase, setPhase] = useState<"show" | "exit" | "done">(() =>
     sessionStorage.getItem("introShown") ? "done" : "show"
   );
@@ -29,7 +30,13 @@ export default function IntroSplash() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (phase === "done") return null;
+  useEffect(() => {
+    if (!dismissed) return;
+    setPhase("done");
+    document.body.style.overflow = "";
+  }, [dismissed]);
+
+  if (phase === "done" || dismissed) return null;
 
   return (
     <div

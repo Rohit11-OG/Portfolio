@@ -48,3 +48,17 @@ for k in range(3):
                 if random.random()>[.72,.62,.66][k]:d.rectangle((a,y,a+9,y+12),fill=random.choice([(255,205,120),(255,175,85),(190,215,255)]))
         x+=w+5
 im.filter(ImageFilter.GaussianBlur(2.6)).save(O+'/city.png')
+
+# desk papers and phone
+for n,sd in(('s1.png',1),('s2.png',2)):
+    random.seed(sd);im=Image.new('RGB',(680,940),(232,226,212));d=ImageDraw.Draw(im);ink=(40,50,95)
+    d.text((60,50),['Model notes','Agent loop'][sd-1],font=F('segoeprb.ttf',46),fill=ink)
+    if sd==1:
+        for i,l in enumerate(('lr = 3e-4, warmup','augment: blur, glare','more night images!','try smaller anchors')):d.text((60,150+i*62),'- '+l,font=F('segoepr.ttf',36),fill=ink)
+        d.line((90,840,90,500),fill=ink,width=4);d.line((90,840,600,840),fill=ink,width=4);d.line([(90+x,520+300*math.exp(-x/110)) if 0 else (90+x,830-300*(1-math.exp(-x/120))) for x in range(0,480,8)],fill=(190,50,40),width=6)
+    else:
+        for i,l in enumerate(('plan','act','check')):
+            x,y=[(340,240),(500,520),(180,520)][i];d.ellipse((x-95,y-60,x+95,y+60),outline=ink,width=5);d.text((x,y),l,font=F('segoepr.ttf',40),fill=ink,anchor='mm')
+        d.line((395,295,460,462),fill=(190,50,40),width=5);d.line((400,520,280,520),fill=(190,50,40),width=5);d.line((215,462,290,295),fill=(190,50,40),width=5);d.text((60,700),'retry until QA passes',font=F('segoepr.ttf',38),fill=ink)
+    im.save(O+'/'+n)
+im=grad(400,850,(30,26,80),(120,50,110));d=ImageDraw.Draw(im);d.text((200,190),'23:47',font=F('segoeuil.ttf',110),fill='white',anchor='mm');d.rounded_rectangle((30,330,370,440),22,fill=(235,235,245));d.text((52,352),'Training finished',font=F('segoeuib.ttf',30),fill=(30,30,50));d.text((52,392),'Checkpoint saved',font=F('segoeui.ttf',26),fill=(70,70,90));im.save(O+'/phone.png')

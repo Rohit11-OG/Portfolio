@@ -8,3 +8,4 @@ vite.config.ts.*
 .env.*
 .local/
 .qoder/
+room-src/.work/
