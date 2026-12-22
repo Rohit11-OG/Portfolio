@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuilds every room asset into client/public/room. Needs Blender 5.3 and Python with Pillow and numpy.
+# Rebuilds every room asset into client/public/room, and the social preview client/public/og.jpg. Needs Blender 5.3 and Python with Pillow and numpy.
 #   bash room-src/build.sh [stills|film|all]      BLENDER=/path/to/blender to override
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -15,6 +15,7 @@ if [ "$what" != film ]; then
   for s in on off; do room "still-$s" 2560 220; python room-src/post.py "$WORK/still-$s.png" "$OUT/room-$s.webp"; done
   python room-src/post.py "$WORK/still-on.png" "$OUT/poster.webp" 960
   python -c "import sys;from PIL import Image;Image.open(sys.argv[1]).save(sys.argv[2],quality=90,method=6)" "$WORK/tex/os.png" "$OUT/os-idle.webp"
+  python -c "import sys;from PIL import Image;Image.open(sys.argv[1]).convert('RGB').resize((1200,750),Image.LANCZOS).crop((0,14,1200,644)).save(sys.argv[2],quality=88,optimize=True)" "$OUT/room-on.webp" "$OUT/../og.jpg"
 fi
 if [ "$what" != stills ]; then
   room film 1600 128

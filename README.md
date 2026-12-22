@@ -50,6 +50,29 @@ DataPortfolio is a modern, responsive portfolio website built with **Vite + Reac
 - **Authentication:** [Passport.js](http://www.passportjs.org/)
 - **Session Management:** Express Session with PostgreSQL store
 
+## 🖥️ 3D Workspace
+
+The homepage is an AI engineer's desk at night, rendered in Blender, with live layers on top: signals in the neural network, spinning fans, a training curve and detection boxes. Click the monitor to fly in and open **RohitOS**, a small desktop with the whole portfolio in windows.
+
+| Route | Shows |
+|-------|-------|
+| `/` | The 3D workspace. Phones, browsers without WebGL and visitors who prefer reduced motion get the classic page here |
+| `/classic` | The classic one-page portfolio |
+
+Both read the same content from `client/src/data/`, so a new project or skill is added in one place.
+
+### Rebuild the room
+
+The rendered files in `client/public/room/` are committed, because the hosting cannot run Blender. Rebuild them after changing anything in `room-src/`:
+
+```bash
+bash room-src/build.sh          # everything, about 15 minutes on an RTX 4050
+bash room-src/build.sh stills   # room images, 3D mesh and social preview
+bash room-src/build.sh film     # the two zoom films
+```
+
+This needs Windows (for its fonts), Git Bash, Blender 5.3 and Python with Pillow and numpy.
+
 ## 📋 Prerequisites
 
 Before you begin, ensure you have the following installed:
@@ -80,6 +103,7 @@ Create a `.env` file in the root directory and add your configuration:
 ```env
 DATABASE_URL=your_postgresql_database_url
 SESSION_SECRET=your_session_secret
+NVIDIA_API_KEY=your_nvidia_api_key   # chatbot, from https://build.nvidia.com
 NODE_ENV=development
 ```
 
@@ -107,15 +131,32 @@ The application will start on `http://localhost:5000` 🎉
 | ✅ `npm run check` | Type-check TypeScript files |
 | 🗄️ `npm run db:push` | Push database schema changes |
 
+There is no test framework. Small checks cover the parts that break easily; run one with `npx tsx script/check-wm.ts`:
+
+| Check | Covers |
+|-------|--------|
+| `check-data.ts` | Every project is complete and in one group |
+| `check-contact.ts` | Contact messages survive special characters |
+| `check-prompt.ts` | Both chatbot copies match and know every project |
+| `check-gate.ts` | Who gets the 3D room and who gets the classic page |
+| `check-fit.ts`, `check-phase.ts` | Camera framing, and the steps between room and RohitOS |
+| `check-room.ts` | Rendered room files: complete, lined up and small enough |
+| `check-wm.ts` | RohitOS windows: open, focus, minimize, move, resize |
+
 ## 📂 Project Structure
 
 ```
 Portfolio/
 ├── 📁 client/              # Frontend React application
 │   ├── src/                # Source code: components, hooks, pages
+│   │   ├── data/           # Portfolio content, used by both versions
+│   │   ├── room/           # 3D room (loads only on the homepage)
+│   │   └── os/             # RohitOS: windows, taskbar and apps
 │   └── index.html          # HTML entry point
 ├── 📁 server/              # Backend Express server
 ├── 📁 shared/              # Shared types and utilities
+├── 📁 room-src/            # Blender and image scripts that build the room
+├── 📁 script/              # Checks
 ├── 📁 attached_assets/     # Static images and logos
 ├── ⚙️ vite.config.ts       # Vite build configuration
 ├── ⚙️ tsconfig.json        # TypeScript settings
