@@ -1,6 +1,8 @@
 import { useState } from "react";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Moon, Sun, Menu, X } from "lucide-react";
+import { Box, Moon, Sun, Menu, X } from "lucide-react";
+import { readEnv, roomAllowed } from "@/lib/canRunRoom";
 import { useTheme } from "./ThemeProvider";
 
 interface NavigationProps {
@@ -10,6 +12,8 @@ interface NavigationProps {
 export default function Navigation({ className = "" }: NavigationProps) {
   const { theme, setTheme } = useTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [path] = useLocation();
+  const [canRunRoom] = useState(() => roomAllowed(readEnv()));
 
   const navItems = [
     { href: "#about", label: "About" },
@@ -35,7 +39,7 @@ export default function Navigation({ className = "" }: NavigationProps) {
           <div className="text-xl font-bold bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-pulse">RM.</div>
 
           {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="hidden md:flex items-center space-x-3 lg:space-x-8">
             {navItems.map((item, index) => (
               <button
                 key={item.href}
@@ -50,6 +54,14 @@ export default function Navigation({ className = "" }: NavigationProps) {
           </div>
 
           <div className="flex items-center space-x-4">
+            {/* On "/" this page only shows because the room could not run, so a link to it would do nothing. */}
+            {canRunRoom && path === "/classic" && (
+              <Button asChild size="sm" variant="outline" className="magnetic-button border-primary/30">
+                <Link href="/" aria-label="Enter 3D workspace" data-testid="link-3d-workspace">
+                  <Box /> <span className="hidden lg:inline">Enter 3D workspace</span>
+                </Link>
+              </Button>
+            )}
             <Button
               size="icon"
               variant="ghost"

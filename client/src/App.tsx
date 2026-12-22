@@ -11,9 +11,8 @@ import NotFound from "@/pages/not-found";
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Classic} />
+      <Route path="/" component={Workspace} />
       <Route path="/classic" component={Classic} />
-      <Route path="/room" component={Workspace} />
       <Route component={NotFound} />
     </Switch>
   );

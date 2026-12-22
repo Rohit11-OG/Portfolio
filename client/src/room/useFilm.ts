@@ -17,11 +17,12 @@ export function useFilm(phase: RoomPhase, frames: number, onDone: () => void) {
   phaseRef.current = phase;
 
   useEffect(() => {
-    if (phase !== "zooming-in" && phase !== "zooming-out") {
-      visible.current = false;
-      return;
-    }
+    visible.current = false;
+    if (phase !== "zooming-in" && phase !== "zooming-out") return;
     const video = (phase === "zooming-in" ? inRef : outRef).current!;
+    // The other film rewinds only now. Until here its last frame is what shows behind RohitOS as it fades.
+    const other = (phase === "zooming-in" ? outRef : inRef).current!;
+    if (other.readyState > 0) other.currentTime = 0;
     let finished = false;
     const finish = () => {
       if (finished) return;
@@ -49,7 +50,6 @@ export function useFilm(phase: RoomPhase, frames: number, onDone: () => void) {
       video.removeEventListener("ended", finish);
       video.removeEventListener("error", finish);
       video.pause();
-      if (video.readyState > 0) video.currentTime = 0;
     };
   }, [phase, onDone]);
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useReducer, useRef, useState } from "react";
 import type { OpenRequest } from "@/os/types";
 import Hotspots, { HotspotTracker, type HotspotRefs } from "./Hotspots";
 import RoomCanvas from "./RoomCanvas";
@@ -10,6 +10,8 @@ import Screens from "./layers/Screens";
 import type { HotspotId, RoomManifest } from "./manifest";
 import { phaseReducer, type RoomPhase } from "./phase";
 import { useFilm } from "./useFilm";
+
+const Desktop = lazy(() => import("@/os/Desktop"));
 
 const OPENS: Partial<Record<HotspotId, OpenRequest>> = {
   loss: { app: "skills" },
@@ -52,6 +54,7 @@ function LoadedRoom({ manifest, onReady, onFail, onPhase }: Props & { manifest: 
   const buttons: HotspotRefs = useRef({});
 
   const filmDone = useCallback(() => dispatch({ type: "filmDone" }), []);
+  const back = useCallback(() => dispatch({ type: "back" }), []);
   const film = useFilm(phase, manifest.path.length, filmDone);
 
   useEffect(() => onPhase(phase), [phase, onPhase]);
@@ -103,13 +106,10 @@ function LoadedRoom({ manifest, onReady, onFail, onPhase }: Props & { manifest: 
         <HotspotTracker manifest={manifest} refs={buttons} />
       </RoomCanvas>
       <Hotspots manifest={manifest} refs={buttons} active={ready && phase === "idle"} onPick={pick} />
-      {phase === "os" && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-[#0b0d1c] text-white">
-          <p>RohitOS opens here: {pending ? `${pending.app} ${pending.group ?? ""}` : "desktop"}</p>
-          <button className="rounded-md border border-white/30 px-4 py-2" onClick={() => dispatch({ type: "back" })}>
-            Back to room
-          </button>
-        </div>
+      {ready && (
+        <Suspense fallback={null}>
+          <Desktop active={phase === "os"} request={pending} onBack={back} />
+        </Suspense>
       )}
     </>
   );
