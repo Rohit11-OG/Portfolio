@@ -4,15 +4,14 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import Portfolio from "@/pages/Portfolio";
+import Classic from "@/pages/Classic";
 import NotFound from "@/pages/not-found";
-import FloatingElements from "@/components/FloatingElements";
-import ChatBot from "@/components/ChatBot";
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Portfolio} />
+      <Route path="/" component={Classic} />
+      <Route path="/classic" component={Classic} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -23,10 +22,8 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <ThemeProvider>
-          <FloatingElements />
           <Toaster />
           <Router />
-          <ChatBot />
         </ThemeProvider>
       </TooltipProvider>
     </QueryClientProvider>

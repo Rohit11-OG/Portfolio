@@ -4,6 +4,11 @@ import { Dodecahedron, Html, Sphere, Float, OrbitControls } from '@react-three/d
 import { EffectComposer, Bloom } from '@react-three/postprocessing';
 import * as THREE from 'three';
 
+// postprocessing 6.38 asks for a shader chunk that three 0.150 still calls encodings_fragment.
+// Without it the bloom pass fails to compile and nothing in this canvas is drawn.
+const chunks = THREE.ShaderChunk as Record<string, string>;
+chunks.colorspace_fragment ??= chunks.encodings_fragment;
+
 function GlowingNode() {
   const meshRef = useRef<THREE.Mesh>(null);
   const ringRef = useRef<THREE.Group>(null);
@@ -79,7 +84,7 @@ function OrbitingText({ text, radius, offset, color }: { text: string; radius: n
 
   return (
     <group ref={ref}>
-      <Html center style={{ 
+      <Html center zIndexRange={[10, 0]} style={{ 
         color: color, 
         fontWeight: 'bold', 
         fontSize: '1.2rem',
@@ -114,6 +119,7 @@ export default function ThreeDElement() {
   return (
     <div 
       className="w-full h-full cursor-grab active:cursor-grabbing"
+      style={{ maskImage: "radial-gradient(closest-side, black 78%, transparent)", WebkitMaskImage: "radial-gradient(closest-side, black 78%, transparent)" }}
       data-testid="three-d-element"
     >
       <Canvas camera={{ position: [0, 0, 8], fov: 45 }}>

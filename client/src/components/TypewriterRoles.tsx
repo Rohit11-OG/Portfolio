@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { prefersReducedMotion } from "@/lib/canRunRoom";
 
 const ROLES = [
   "AI Engineer",
@@ -14,10 +15,12 @@ const HOLD_AFTER_DELETE = 350;
 
 export default function TypewriterRoles() {
   const [roleIndex, setRoleIndex] = useState(0);
-  const [text, setText] = useState("");
+  const [still] = useState(prefersReducedMotion);
+  const [text, setText] = useState(still ? ROLES[0] : "");
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
+    if (still) return;
     const role = ROLES[roleIndex];
     let delay: number;
 
@@ -49,7 +52,7 @@ export default function TypewriterRoles() {
     }, delay);
 
     return () => clearTimeout(timer);
-  }, [text, deleting, roleIndex]);
+  }, [still, text, deleting, roleIndex]);
 
   return (
     <span className="inline-flex items-baseline text-2xl md:text-3xl font-semibold">

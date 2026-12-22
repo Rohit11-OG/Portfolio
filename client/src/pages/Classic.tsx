@@ -8,10 +8,13 @@ import ProjectsSection from "@/components/ProjectsSection";
 import ContactSection from "@/components/ContactSection";
 import CursorGlow from "@/components/CursorGlow";
 import IntroSplash from "@/components/IntroSplash";
+import FloatingElements from "@/components/FloatingElements";
+import ChatBot from "@/components/ChatBot";
 
-export default function Portfolio() {
+export default function Classic() {
   return (
     <div className="min-h-screen">
+      <FloatingElements />
       <IntroSplash />
       <CursorGlow />
       <Navigation />
@@ -34,6 +37,7 @@ export default function Portfolio() {
           </p>
         </div>
       </footer>
+      <ChatBot />
     </div>
   );
 }
