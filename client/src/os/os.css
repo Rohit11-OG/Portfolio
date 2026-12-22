@@ -1,0 +1,468 @@
+/* RohitOS keeps its own dark blue-violet theme, whatever theme the classic page uses. */
+.dark.rohitos {
+  --background: 240 40% 8%;
+  --foreground: 245 60% 96%;
+  --card: 241 35% 13%;
+  --card-foreground: 245 60% 96%;
+  --card-border: 243 30% 24%;
+  --border: 243 30% 24%;
+  --input: 243 30% 40%;
+  --muted: 241 33% 15%;
+  --muted-foreground: 246 50% 84%;
+  --primary: 255 92% 76%;
+  --primary-foreground: 240 40% 8%;
+  --primary-border: hsl(255 92% 84%);
+  --secondary: 242 41% 28%;
+  --secondary-foreground: 245 60% 96%;
+  --secondary-border: hsl(242 41% 40%);
+  --accent: 190 73% 60%;
+  --accent-foreground: 240 40% 8%;
+  --ring: 255 92% 76%;
+  --badge-outline: rgb(150 130 250 / 0.5);
+  --button-outline: rgb(150 130 250 / 0.5);
+  --chat-user: linear-gradient(135deg, #7c3aed, #4f46e5);
+  color-scheme: dark;
+}
+
+/* The root is the monitor's bezel. It fades in over the last frame of the zoom film. */
+.rohitos {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  padding: 10px 10px 12px;
+  background: linear-gradient(#1b1b24, #0a0a0f 24%, #0a0a0f 76%, #16161d);
+  color: hsl(var(--foreground));
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.rohitos[data-active="false"] {
+  visibility: hidden;
+  opacity: 0;
+  transform: scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
+}
+
+.rohitos[data-active="false"] * {
+  animation-play-state: paused;
+}
+
+/* clip, not hidden: focusing something in a half-hidden window must not scroll the whole desktop */
+.os-screen {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  overflow: clip;
+  border-radius: 6px;
+  background: linear-gradient(rgb(18 22 58), rgb(84 48 130));
+  box-shadow: 0 0 0 1px #000, 0 0 24px rgb(110 90 240 / 0.35);
+}
+
+.os-area {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  min-height: 0;
+}
+
+.rohitos :is(button, a):focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+/* ---- wallpaper ---- */
+.os-wallpaper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.os-waves {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  will-change: transform;
+  animation: os-drift 48s linear infinite;
+}
+
+.os-waves + .os-waves {
+  animation-duration: 33s;
+  animation-direction: reverse;
+}
+
+.os-waves path {
+  fill: none;
+  stroke: rgb(170 170 255 / 0.2);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.os-aurora {
+  position: absolute;
+  left: -12%;
+  top: -45%;
+  width: 70%;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgb(110 90 250 / 0.5), transparent);
+  will-change: transform;
+  animation: os-float 16s ease-in-out infinite alternate;
+}
+
+.os-aurora:nth-child(2) {
+  left: 55%;
+  top: -20%;
+  background: radial-gradient(closest-side, rgb(34 190 220 / 0.3), transparent);
+  animation-duration: 21s;
+  animation-delay: -9s;
+}
+
+.os-aurora:nth-child(3) {
+  left: 20%;
+  top: 40%;
+  background: radial-gradient(closest-side, rgb(240 110 175 / 0.34), transparent);
+  animation-duration: 25s;
+  animation-delay: -14s;
+}
+
+@keyframes os-drift {
+  to {
+    transform: translateX(var(--loop));
+  }
+}
+
+@keyframes os-float {
+  from {
+    transform: translate(-8%, -6%);
+  }
+  to {
+    transform: translate(12%, 10%) scale(1.3);
+  }
+}
+
+/* ---- icons ---- */
+.os-icons {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-flow: column wrap;
+  align-content: flex-start;
+  gap: 4px 8px;
+  padding: 12px;
+  pointer-events: none;
+}
+
+.os-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 96px;
+  padding: 6px 4px;
+  border-radius: 12px;
+  color: #fff;
+  font-size: 13px;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 0.7);
+  pointer-events: auto;
+  transition: background-color 0.2s ease;
+}
+
+.os-icon:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+
+.os-tile {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 15px;
+  background: linear-gradient(150deg, rgb(var(--tile)), rgb(var(--tile) / 0.72));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 6px 18px rgb(0 0 0 / 0.35);
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.6), box-shadow 0.25s ease;
+}
+
+.os-tile svg {
+  width: 28px;
+  height: 28px;
+}
+
+.os-icon:is(:hover, :focus-visible) .os-tile {
+  transform: translateY(-4px) scale(1.08);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 10px 30px rgb(var(--tile) / 0.7);
+}
+
+.os-icon:active .os-tile {
+  transform: scale(0.94);
+}
+
+/* ---- windows ---- */
+.os-window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  overflow: clip;
+  border: 1px solid rgb(150 130 250 / 0.35);
+  border-radius: 14px;
+  background: rgb(12 12 28);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.45);
+  transition: left 0.22s ease, top 0.22s ease, width 0.22s ease, height 0.22s ease, opacity 0.22s ease,
+    transform 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  animation: os-pop 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
+}
+
+.os-window[data-top="true"] {
+  border-color: rgb(165 145 255);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.55), 0 0 60px rgb(124 90 240 / 0.4);
+}
+
+.os-window[data-grabbed="true"] {
+  transition: none;
+  user-select: none;
+}
+
+.os-window[data-max="true"] {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.os-window[data-min="true"] {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(45vh) scale(0.4);
+  pointer-events: none;
+  transition: opacity 0.24s ease-in, transform 0.24s ease-in, visibility 0s 0.24s;
+}
+
+/* the PDF viewer swallows clicks, which would keep its window from coming to the front */
+.os-window:is([data-top="false"], [data-grabbed="true"]) object {
+  pointer-events: none;
+}
+
+@keyframes os-pop {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.9);
+  }
+}
+
+.os-titlebar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  height: 40px; /* TITLE in wm.ts */
+  padding: 0 6px 0 14px;
+  background: linear-gradient(90deg, rgb(139 92 246 / 0.22), rgb(34 190 220 / 0.08));
+  color: rgb(196 202 252);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.os-window[data-grabbed="true"] .os-titlebar {
+  cursor: grabbing;
+}
+
+.os-window[data-max="true"] .os-titlebar {
+  cursor: default;
+}
+
+.os-titlebar h2 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-left: 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.os-titlebar button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 28px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.os-titlebar button:hover {
+  background: rgb(255 255 255 / 0.14);
+}
+
+.os-titlebar .os-close:hover {
+  background: rgb(220 50 70);
+  color: #fff;
+}
+
+.os-titlebar button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.os-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  container-type: inline-size;
+  outline: none;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(150 130 250 / 0.5) transparent;
+}
+
+.os-body:focus-visible {
+  box-shadow: inset 0 0 0 2px hsl(var(--ring));
+}
+
+/* ---- taskbar ---- */
+.os-taskbar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 8px;
+  border-top: 1px solid rgb(150 130 250 / 0.25);
+  background: rgb(8 8 20 / 0.94);
+}
+
+.os-taskbar button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.os-taskbar button:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.os-taskbar svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
+.os-taskbar .os-start {
+  color: rgb(200 190 255);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.os-taskbar .os-task {
+  flex: 0 1 190px;
+  min-width: 0;
+  background: rgb(255 255 255 / 0.06);
+}
+
+.os-taskbar .os-task svg {
+  color: rgb(var(--tile));
+}
+
+.os-taskbar .os-task[aria-pressed="true"] {
+  background: rgb(var(--tile) / 0.25);
+  box-shadow: inset 0 -2px rgb(var(--tile));
+}
+
+.os-taskbar .os-back {
+  border: 1px solid rgb(150 130 250 / 0.5);
+}
+
+/* ---- apps ---- */
+.os-hello {
+  width: fit-content;
+  background: linear-gradient(100deg, #fff 20%, #a78bfa 45%, #5fd6ea 60%, #fff 85%) 0 0 / 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: os-shine 7s linear infinite;
+}
+
+@keyframes os-shine {
+  from {
+    background-position: 125% 0;
+  }
+  to {
+    background-position: -125% 0;
+  }
+}
+
+/* content slides in one item after another; set --i on each */
+.os-rise {
+  animation: os-rise 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) calc(var(--i, 0) * 70ms) backwards;
+}
+
+@keyframes os-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+.os-card {
+  border: 1px solid hsl(var(--card-border));
+  border-radius: 12px;
+  background: hsl(var(--card));
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.os-card:hover {
+  transform: translateY(-3px);
+  border-color: rgb(165 145 255 / 0.7);
+  box-shadow: 0 10px 30px rgb(124 90 240 / 0.3);
+}
+
+.os-split {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+
+.os-split > * {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(150 130 250 / 0.5) transparent;
+}
+
+@container (max-width: 640px) {
+  .os-split {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+.os-item {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  text-align: left;
+  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.os-item:hover {
+  background: rgb(255 255 255 / 0.07);
+}
+
+.os-item[aria-current="true"] {
+  background: rgb(139 92 246 / 0.24);
+  box-shadow: inset 3px 0 hsl(var(--primary));
+}

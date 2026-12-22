@@ -164,7 +164,7 @@ export default function ChatPanel({ className = "" }: { className?: string }) {
                 borderRadius: msg.sender === "bot" ? "18px 18px 18px 4px" : "18px 18px 4px 18px",
                 background: msg.sender === "bot"
                   ? "linear-gradient(135deg, rgba(139, 92, 246, 0.12), rgba(99, 102, 241, 0.08))"
-                  : "linear-gradient(135deg, #8b5cf6, #6366f1)",
+                  : "var(--chat-user, linear-gradient(135deg, #8b5cf6, #6366f1))",
                 color: msg.sender === "user" ? "white" : undefined,
                 border: msg.sender === "bot" ? "1px solid rgba(139, 92, 246, 0.15)" : "none",
                 boxShadow: msg.sender === "user"
