@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { useState } from "react";
 import { Github, Linkedin, Mail, MapPin, Phone, Send } from "lucide-react";
+import { profile } from "@/data/profile";
 
 export default function ContactSection() {
   const [formData, setFormData] = useState({
@@ -31,26 +32,26 @@ export default function ContactSection() {
     {
       icon: Github,
       label: "GitHub",
-      href: "https://github.com/Rohit11-OG",
+      href: profile.github,
       description: "Check out my repositories"
     },
     {
       icon: Linkedin,
       label: "LinkedIn",
-      href: "https://www.linkedin.com/in/rohit-mandwade-805979319",
+      href: profile.linkedin,
       description: "Connect professionally"
     },
     {
       icon: Mail,
       label: "Email",
-      href: "mailto:rohitm7298@gmail.com",
-      description: "rohitm7298@gmail.com"
+      href: `mailto:${profile.email}`,
+      description: profile.email
     },
     {
       icon: Phone,
       label: "Phone",
-      href: "tel:+919322168290",
-      description: "+91 9322168290"
+      href: `tel:${profile.phone.replace(/\s/g, "")}`,
+      description: profile.phone
     }
   ];
 

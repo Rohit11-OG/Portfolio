@@ -1,32 +1,17 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Code, Database, Wrench, Brain } from "lucide-react";
+import { Code, Database, Wrench, Brain, type LucideIcon } from "lucide-react";
 import ParallaxSection from "./ParallaxSection";
+import { skillCategories } from "@/data/skills";
+
+const categoryIcons: Record<string, LucideIcon> = {
+  "Languages": Code,
+  "Frameworks & Libraries": Brain,
+  "Tools & Platforms": Database,
+  "Core Skills": Wrench,
+};
 
 export default function SkillsSection() {
-  const skillCategories = [
-    {
-      icon: Code,
-      title: "Languages",
-      skills: ["Python", "R", "SQL", "MySQL", "HTML", "CSS", "React", "JavaScript"]
-    },
-    {
-      icon: Brain,
-      title: "Frameworks & Libraries",
-      skills: ["Flask", "TensorFlow", "Scikit-learn", "Pandas", "NumPy", "Matplotlib", "Seaborn", "PyTorch", "YOLO", "OpenCV"]
-    },
-    {
-      icon: Database,
-      title: "Tools & Platforms",
-      skills: ["VS Code", "Jupyter Notebook", "LLMs", "Hugging Face", "Excel", "Power BI", "Adobe", "Ubuntu", "Intel RealSense"]
-    },
-    {
-      icon: Wrench,
-      title: "Core Skills",
-      skills: ["Data Analysis", "Machine Learning", "AI", "Deep Learning", "Reinforcement Learning", "Automation", "ETL", "Git"]
-    }
-  ];
-
   return (
     <section id="skills" className="py-24 px-6 bg-muted/30">
       <div className="max-w-6xl mx-auto">
@@ -43,7 +28,9 @@ export default function SkillsSection() {
 
         <ParallaxSection speed={0.1}>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {skillCategories.map((category, index) => (
+            {skillCategories.map((category, index) => {
+              const CategoryIcon = categoryIcons[category.title];
+              return (
               <Card 
                 key={index} 
                 className={`hover-elevate magnetic-button transition-all duration-500 border-primary/10 bg-gradient-to-br from-card via-card/95 to-card/80 backdrop-blur-sm hover:shadow-lg hover:shadow-primary/5 animate-zoom-in stagger-${Math.min(index + 2, 10)} group relative overflow-hidden`}
@@ -54,7 +41,7 @@ export default function SkillsSection() {
               
               <CardHeader className="text-center pb-4 relative z-10">
                 <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center mx-auto mb-2 animate-float group-hover:scale-110 transition-transform duration-300" style={{ animationDelay: `${index * 0.3}s` }}>
-                  <category.icon className="h-6 w-6 text-primary-foreground" />
+                  <CategoryIcon className="h-6 w-6 text-primary-foreground" />
                 </div>
                 <CardTitle className="text-lg group-hover:text-primary transition-colors duration-300">{category.title}</CardTitle>
               </CardHeader>
@@ -73,7 +60,8 @@ export default function SkillsSection() {
                 </div>
               </CardContent>
             </Card>
-          ))}
+              );
+            })}
           </div>
         </ParallaxSection>
 

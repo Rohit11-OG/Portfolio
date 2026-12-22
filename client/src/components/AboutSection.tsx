@@ -2,6 +2,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Brain, Code, Users, Trophy } from "lucide-react";
 // import ParallaxSection from "./ParallaxSection";
+import { profile } from "@/data/profile";
 
 export default function AboutSection() {
   const highlights = [
@@ -25,11 +26,6 @@ export default function AboutSection() {
       title: "Leadership",
       description: "Strong foundation in management, communication, and team collaboration with leadership potential"
     }
-  ];
-
-  const tools = [
-    "Python", "PyTorch", "TensorFlow", "OpenCV", "YOLO", "Flask", "SQL", "MySQL", "AWS", "Oracle Cloud",
-    "Git", "Linux", "Pandas", "NumPy", "Scikit-learn", "Power BI", "Hugging Face", "YOLO11", "ROS2", "Intel RealSense"
   ];
 
   return (
@@ -82,21 +78,11 @@ export default function AboutSection() {
               <div className="space-y-4">
                 <h3 className="text-2xl font-semibold">About Me</h3>
                 <div className="space-y-4 text-muted-foreground">
-                  <p className="animate-slide-in-left stagger-1">
-                    I'm an AI Engineer at IRDPL (Intuitive Research and Development Pvt Ltd) in Pune, 
-                    where I build and optimize ML algorithms and computer vision models for production robotic systems. 
-                    I specialize in developing deep learning solutions using PyTorch and TensorFlow for automation applications.
-                  </p>
-                  <p className="animate-slide-in-left stagger-2">
-                    With a B.E. in Computer Engineering from SPPU (CGPA: 7.95/10.0) and multiple certifications 
-                    including Oracle Data Science & Gen AI Professional, I combine strong academic foundations with 
-                    hands-on industry experience in AI/ML, Computer Vision, and Robotics.
-                  </p>
-                  <p className="animate-slide-in-left stagger-3">
-                    I'm proficient in PyTorch, TensorFlow, OpenCV, and Python, with strong foundations in 
-                    Deep Learning, NLP, RL, and cloud platforms (AWS, Oracle Cloud). Passionate about building 
-                    scalable AI systems for robotics and intelligent automation!
-                  </p>
+                  {profile.about.map((paragraph, index) => (
+                    <p key={index} className={`animate-slide-in-left stagger-${index + 1}`}>
+                      {paragraph}
+                    </p>
+                  ))}
                 </div>
               </div>
               
@@ -107,7 +93,7 @@ export default function AboutSection() {
                   </span>
                 </h3>
                 <div className="flex flex-wrap gap-2">
-                  {tools.map((tool, index) => (
+                  {profile.tools.map((tool, index) => (
                     <Badge 
                       key={index} 
                       variant="secondary" 
