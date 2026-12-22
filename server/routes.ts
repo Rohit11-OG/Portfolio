@@ -9,7 +9,19 @@ Contact: rohitm7298@gmail.com | +91 9322168290 | GitHub: Rohit11-OG | LinkedIn: 
 Skills: Python, PyTorch, TensorFlow, OpenCV, YOLO, Flask, SQL, AWS, Oracle Cloud, Git, Linux, Pandas, NumPy, Scikit-learn, Power BI, Hugging Face, ROS2, Intel RealSense
 Certifications: Oracle Data Science Pro, Oracle Gen AI Pro, Gen AI Foundations (UpGrad), JP Morgan Quant Research, Elements of AI (Helsinki)
 Experience: AI Engineer at IRDPL (Jan 2026-Present) building CV models for robotics; IAF 11 BRD Intern (Dec 2024-Jan 2025) managing aircraft data; Altair DS Intern (Jul-Sep 2025) Outstanding grade.
-Projects: Robot Monitoring (YOLO11, 95% acc, 30+ FPS); CivicMate AI Civic Assistant (Flask+Llama Vision); STL-Based YOLOv8 Detection (97.7% mAP50, ROS2); Vidgo.AI (video gen+voice); Driver Drowsiness Detection (OpenCV+Dlib).
+Projects:
+- Robot Monitoring System: real-time robot state tracking with YOLO11 and Intel RealSense, 95% accuracy at 30+ FPS.
+- STL-Based YOLOv8 Detection System: object detection for robotic arm painting on Dobot Nova5, 97.7% mAP50, ROS 2 Humble.
+- STL Vision PathPlanner: from a 3D STL model to synthetic training, YOLOv8 detection and a robot motion path, with six path strategies.
+- Lid-Logic: real-time eye blink detection and session analytics with OpenCV and dlib.
+- VisionGuard: static and runtime bug detection CLI for Python computer vision projects.
+- Agentic SAM3 Auto-Annotation Lab: multi-agent system that detects, segments, QA-scores and exports YOLO/LabelMe datasets.
+- CivicMate: legal document simplification in Hindi and English with Flask, Groq and Llama Vision. Live at civic-ai-copilot.vercel.app.
+- Nexus.AI: Flask chatbot combining an AIML rule engine with LLM fallback. Live at nexus-ai-chi-two.vercel.app.
+- Vidgo.AI: turns photos into narrated reels with Gemini, ElevenLabs and FFmpeg.
+- CityPulse: 3D digital twin and live traffic simulator built from OpenStreetMap, with FastAPI, Next.js and Three.js.
+- NEXTURA: AI architectural platform with 10 generation tools, built with Next.js, Prisma and Stripe.
+Only describe projects from this list. If you are not sure about something, say so and point to his email.
 If asked about hiring/resume, mention he is open to opportunities and provide his email.`;
 
 const NVIDIA_API_URL = process.env.OPENAI_BASE_URL || "https://integrate.api.nvidia.com/v1";
