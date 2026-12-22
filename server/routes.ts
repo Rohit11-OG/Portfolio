@@ -50,7 +50,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           "Authorization": `Bearer ${NVIDIA_API_KEY}`,
         },
         body: JSON.stringify({
-          model: "meta/llama-3.1-8b-instruct",
+          model: "nvidia/nemotron-3.5-lightning-30b-a3b",
+          // thinking would use up max_tokens before the reply starts
+          chat_template_kwargs: { enable_thinking: false },
           messages: [
             { role: "system", content: PROFILE_CONTEXT },
             ...recentMessages

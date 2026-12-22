@@ -14,3 +14,12 @@ for (const { title } of projects) {
   assert.ok(prompts[0].includes(name), `chatbot does not know ${name}`);
 }
 console.log("prompt ok");
+
+// both copies must call the same model, and NVIDIA switched llama-3.1-8b-instruct off on 2026-08-26
+const model = (source: string) => source.match(/model: "([^"]+)"/)?.[1];
+const [vercel, express] = ["../api/chat.ts", "../server/routes.ts"].map((file) =>
+  model(readFileSync(new URL(file, import.meta.url), "utf8")),
+);
+assert.equal(vercel, express);
+assert.notEqual(vercel, "meta/llama-3.1-8b-instruct");
+console.log("chat model ok");
