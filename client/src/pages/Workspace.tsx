@@ -4,13 +4,13 @@ import { readEnv, roomAllowed } from "@/lib/canRunRoom";
 import FastPath from "@/room/FastPath";
 import RoomBoundary from "@/room/RoomBoundary";
 import type { RoomPhase } from "@/room/phase";
-import Classic from "./Classic";
+import OsPage from "./OsPage";
 
 const POSTER_FADE_MS = 500;
 
 const Room = lazy(() => import("@/room/Room"));
 
-/** The 3D room, or the classic page when the room cannot run here. */
+/** The 3D room, or RohitOS alone when the room cannot run here. */
 export default function Workspace() {
   const [allowed] = useState(() => roomAllowed(readEnv()));
   const [failed, setFailed] = useState(false);
@@ -29,7 +29,7 @@ export default function Workspace() {
   const onIntroOver = useCallback(() => setIntroOver(true), []);
   const onFail = useCallback(() => setFailed(true), []);
 
-  if (!allowed || failed) return <Classic />;
+  if (!allowed || failed) return <OsPage />;
 
   return (
     <main className="fixed inset-0 isolate overflow-hidden bg-[#0a0c12] text-white">

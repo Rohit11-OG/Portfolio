@@ -18,7 +18,8 @@ interface Props {
   phase: RoomPhase;
   /** What to open on the way in. */
   request: OpenRequest | null;
-  onBack(): void;
+  /** Without it there is no room to go back to. */
+  onBack?(): void;
 }
 
 // memo: dragging a window re-renders the desktop for every pointer move, but never the apps
@@ -30,7 +31,7 @@ const Content = memo(function Content({ id, ...props }: AppProps & { id: AppId }
 export default forwardRef<HTMLDivElement, Props>(function Desktop({ phase, request, onBack }, root) {
   const active = phase === "os";
   const [wm, dispatch] = useReducer(wmReducer, { wins: [], vw: 1280, vh: 720 });
-  const [flown, setFlown] = useState(false);
+  const [flown, setFlown] = useState(phase !== "idle");
   const area = useRef<HTMLDivElement>(null);
   const icons = useRef<Partial<Record<AppId, HTMLButtonElement | null>>>({});
   const windows = useRef<Partial<Record<AppId, HTMLElement | null>>>({});
@@ -102,7 +103,7 @@ export default forwardRef<HTMLDivElement, Props>(function Desktop({ phase, reque
     if (!active) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || e.repeat || e.defaultPrevented) return;
-      if (!topId) onBack();
+      if (!topId) onBack?.();
       // the first Escape only leaves the field, so a half-written message is not lost
       else if ((e.target as Element).matches?.("input, textarea")) focusWindow(topId);
       else close(topId);

@@ -9,7 +9,7 @@ interface Props {
   topId?: AppId;
   dispatch: Dispatch<WMAction>;
   open(request: OpenRequest): void;
-  onBack(): void;
+  onBack?(): void;
 }
 
 function Clock() {
@@ -29,7 +29,7 @@ export default forwardRef<HTMLElement, Props>(function Taskbar({ wins, topId, di
   return (
     <nav ref={ref} aria-label="Taskbar" className="os-taskbar">
       <button type="button" className="os-start" onClick={() => open({ app: "welcome" })}>
-        <Sparkles aria-hidden="true" /> RohitOS
+        <Sparkles aria-hidden="true" /> <span>RohitOS</span>
       </button>
       <div className="flex min-w-0 flex-1 gap-1">
         {wins.map(({ id }) => {
@@ -53,9 +53,11 @@ export default forwardRef<HTMLElement, Props>(function Taskbar({ wins, topId, di
           );
         })}
       </div>
-      <button type="button" className="os-back" onClick={onBack}>
-        <Armchair aria-hidden="true" /> Back to room
-      </button>
+      {onBack && (
+        <button type="button" className="os-back" onClick={onBack}>
+          <Armchair aria-hidden="true" /> Back to room
+        </button>
+      )}
       <Clock />
     </nav>
   );

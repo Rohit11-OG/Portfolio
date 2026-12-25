@@ -1,4 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import Desktop from "@/os/Desktop";
 import type { OpenRequest } from "@/os/types";
 import Hotspots, { HotspotTracker, type HotspotRefs } from "./Hotspots";
 import MonitorPin from "./MonitorPin";
@@ -12,8 +13,6 @@ import Screens from "./layers/Screens";
 import type { HotspotId, RoomManifest } from "./manifest";
 import { phaseReducer, type RoomPhase } from "./phase";
 import { useFilm } from "./useFilm";
-
-const Desktop = lazy(() => import("@/os/Desktop"));
 
 const OPENS: Partial<Record<HotspotId, OpenRequest>> = {
   loss: { app: "skills" },
@@ -125,11 +124,7 @@ function LoadedRoom({ manifest, lit, onReady, onFail, onPhase }: Props & { manif
         <HotspotTracker manifest={manifest} refs={buttons} />
       </RoomCanvas>
       <Hotspots manifest={manifest} refs={buttons} active={ready && lit && phase === "idle"} onPick={pick} />
-      {ready && (
-        <Suspense fallback={null}>
-          <Desktop ref={desktop} phase={phase} request={pending} onBack={back} />
-        </Suspense>
-      )}
+      {ready && <Desktop ref={desktop} phase={phase} request={pending} onBack={back} />}
     </>
   );
 }

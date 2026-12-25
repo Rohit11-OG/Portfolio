@@ -28,11 +28,11 @@ Full-stack monorepo: React SPA client served by an Express backend, both on a si
 - **`server/`** — Express server. Entry: `server/index.ts`. In dev, Vite middleware handles client HMR. In prod, serves static files from `dist/public/`.
 - **`shared/`** — `schema.ts` defines Drizzle ORM tables and Zod validation schemas, shared by both client and server.
 
-**Pages:** `/` is `pages/Workspace.tsx`, the 3D room that opens RohitOS. `/classic` is `pages/Classic.tsx`, the one-page portfolio. `/` also renders Classic when `roomAllowed()` in `lib/canRunRoom.ts` says no (small or tall screen, no WebGL, reduced motion) or when the room fails to load.
+**Pages:** `/` is `pages/Workspace.tsx`, the 3D room that opens RohitOS. `/os` is `pages/OsPage.tsx`, RohitOS without the room; `/` also renders it when `roomAllowed()` in `lib/canRunRoom.ts` says no (small or tall screen, no WebGL, reduced motion) or when the room fails to load. `/classic` forwards to `/`: the old one-page portfolio was removed and lives in the branch `backup/old-website`.
 
-- `client/src/data/`: all portfolio content. Both pages read it, so change text only here. The chatbot prompt is separate and exists twice: `api/chat.ts` (Vercel) and `server/routes.ts` (Express). Keep both copies equal; `check-prompt.ts` compares them.
+- `client/src/data/`: all portfolio content. Change text only here. The chatbot prompt is separate and exists twice: `api/chat.ts` (Vercel) and `server/routes.ts` (Express). Keep both copies equal; `check-prompt.ts` compares them.
 - `client/src/room/`: lazy-loaded. A rendered picture is projected onto a simple mesh (`ProjectedRoom.tsx`), with one component per live layer in `layers/`. `phase.ts` holds the steps idle, zooming-in, os, zooming-out; `useFilm.ts` plays the zoom films (60 fps) and falls back to flying the live camera. `MonitorPin.tsx` holds the real RohitOS on the monitor during the zoom. Positions come from `/room/room.json`, written by `room-src/room.py`.
-- `client/src/os/`: RohitOS, plain HTML and CSS. It must not import `three` or `@react-three/*`. `wm.ts` is the window manager, `apps.ts` lists the apps, `os.css` holds its theme and styles.
+- `client/src/os/`: RohitOS, plain HTML and CSS. It is in the main bundle and must not import `three` or `@react-three/*`. Under 660 px wide or 400 px high, apps open full screen. `wm.ts` is the window manager, `apps.ts` lists the apps, `os.css` holds its theme and styles.
 
 **Routing:** Client uses Wouter. Server API routes go in `server/routes.ts` under `/api` prefix. The server catch-all serves the client SPA.
 
@@ -40,9 +40,9 @@ Full-stack monorepo: React SPA client served by an Express backend, both on a si
 
 **State management:** TanStack React Query for server state. No global client state library.
 
-**UI:** shadcn/ui components (Radix primitives + Tailwind) in `client/src/components/ui/`. New-York style variant. Theme uses CSS variables with HSL values, toggled via `class` dark mode (`ThemeProvider`).
+**UI:** shadcn/ui components (Radix primitives + Tailwind) in `client/src/components/ui/`. New-York style variant. Theme uses CSS variables with HSL values, always dark (`class="dark"` in `client/index.html`).
 
-**3D:** Three.js via React Three Fiber + Drei + postprocessing. `ThreeBackground` renders particle field; `ThreeDElement` renders interactive dodecahedron with bloom.
+**3D:** Three.js via React Three Fiber + Drei, only in `client/src/room/`.
 
 ## Path Aliases
 
@@ -54,8 +54,7 @@ Full-stack monorepo: React SPA client served by an Express backend, both on a si
 
 ## Key Conventions
 
-- Classic page: all sections rendered in `client/src/pages/Classic.tsx`
-- Section components live in `client/src/components/` (e.g., `HeroSection.tsx`, `ProjectsSection.tsx`)
+- RohitOS apps live in `client/src/os/apps/`, one file per window
 - CSS custom properties for theming defined in `client/src/index.css` (`:root` and `.dark`)
 - Custom animation classes (`animate-float`, `animate-glow`, `magnetic-button`, etc.) defined in `index.css` `@layer utilities`
 - Icons from `lucide-react`

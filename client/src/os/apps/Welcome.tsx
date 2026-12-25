@@ -3,7 +3,7 @@ import type { AppProps } from "../types";
 
 export default function Welcome({ open }: AppProps) {
   return (
-    <div className="flex min-h-full flex-col justify-center gap-9 px-9 py-6">
+    <div className="flex min-h-full flex-col justify-center os-welcome gap-9 px-9 py-6">
       <div>
         <h3 className="os-hello pb-1 text-6xl font-bold tracking-tight">Hi, I'm Rohit.</h3>
         <p className="mt-3 text-2xl text-muted-foreground">AI Engineer: vision, GenAI and agents</p>

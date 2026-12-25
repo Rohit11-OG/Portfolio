@@ -35,6 +35,12 @@ const GAP = 12;
 const TITLE = 40;
 const REACH = 160; // width that stays on screen: the title bar buttons plus something to grab
 const CASCADE = 28;
+// on a phone the welcome window leaves room for the icons: above it, or beside it when held sideways
+const WELCOME_H = 290;
+const ICONS_W = 330;
+
+/** Too small for floating windows. */
+const isTight = (s: WM) => s.vw < 640 || s.vh < 400;
 
 /** Rounded, because text in a window between two pixels turns blurry. */
 const clamp = (v: number, lo: number, hi: number) => Math.round(Math.max(lo, Math.min(v, hi)));
@@ -80,12 +86,16 @@ export function wmReducer(s: WM, a: WMAction): WM {
 
   if (a.type === "open") {
     if (win) return patch(s, a.id, { z, min: false, group: a.group, asked: win.asked + 1 });
-    const w = Math.min(a.w, s.vw - 2 * GAP);
-    const h = Math.min(a.h, s.vh - 2 * GAP);
+    const low = isTight(s) && a.id === "welcome";
+    const w = Math.min(a.w, s.vw - (low && s.vw >= 640 ? ICONS_W : 2 * GAP));
+    const h = Math.min(low ? WELCOME_H : a.h, s.vh - 2 * GAP);
     const step = (s.wins.length % 5) * CASCADE;
-    const at = inView((s.vw - w) / 2 + step, (s.vh - h) / 2 + step, w, h, s.vw, s.vh);
-    const want = { ...at, w: a.w, h: a.h };
-    return { ...s, wins: [...s.wins, { id: a.id, ...at, w, h, want, z, min: false, max: false, group: a.group, asked: 1 }] };
+    const at = low
+      ? { x: s.vw - w - GAP, y: s.vh - h - GAP }
+      : inView((s.vw - w) / 2 + step, (s.vh - h) / 2 + step, w, h, s.vw, s.vh);
+    const want = { ...at, ...(low ? { w, h } : { w: a.w, h: a.h }) };
+    const max = isTight(s) && !low;
+    return { ...s, wins: [...s.wins, { id: a.id, ...at, w, h, want, z, min: false, max, group: a.group, asked: 1 }] };
   }
 
   if (!win) return s;

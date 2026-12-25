@@ -1,4 +1,4 @@
-/* RohitOS keeps its own dark blue-violet theme, whatever theme the classic page uses. */
+/* RohitOS has its own dark blue-violet theme. */
 .dark.rohitos {
   --background: 240 40% 8%;
   --foreground: 245 60% 96%;
@@ -493,4 +493,84 @@
 .os-item[aria-current="true"] {
   background: rgb(139 92 246 / 0.24);
   box-shadow: inset 3px 0 hsl(var(--primary));
+}
+
+/* ---- phones ---- */
+@media (max-width: 660px), (max-height: 480px) {
+  .rohitos {
+    padding: 0;
+  }
+
+  .os-screen {
+    border-radius: 0;
+  }
+
+  .os-icons {
+    flex-flow: row wrap;
+    gap: 10px 0;
+    padding: 16px 8px;
+  }
+
+  .os-icon {
+    width: 25%;
+  }
+
+  .os-titlebar {
+    height: 48px;
+  }
+
+  .os-titlebar button {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* apps fill the screen here anyway */
+  .os-titlebar button[aria-label^="Maximize"],
+  .os-titlebar button[aria-label^="Restore"],
+  .os-taskbar :is(time, .os-start span, .os-task span) {
+    display: none;
+  }
+
+  .os-taskbar {
+    height: 56px;
+    gap: 4px;
+  }
+
+  .os-taskbar button {
+    height: 44px;
+  }
+
+  .os-taskbar .os-task {
+    flex: 0 1 44px;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .rohitos .os-welcome {
+    gap: 20px;
+    padding: 16px 20px;
+  }
+
+  .rohitos .os-welcome h3 {
+    font-size: 40px;
+  }
+
+  .rohitos .os-welcome button {
+    padding: 0 16px;
+    font-size: 15px;
+  }
+
+  .rohitos .os-welcome p {
+    margin-top: 6px;
+    font-size: 18px;
+    line-height: 1.4;
+  }
+}
+
+/* held sideways: the welcome window stands beside the icons, see ICONS_W in wm.ts */
+@media (min-width: 661px) and (max-height: 480px) {
+  .os-icons {
+    right: auto;
+    width: 330px;
+  }
 }

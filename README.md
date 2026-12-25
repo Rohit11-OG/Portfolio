@@ -56,10 +56,11 @@ The homepage is an AI engineer's desk at night, rendered in Blender, with live l
 
 | Route | Shows |
 |-------|-------|
-| `/` | The 3D workspace. Phones, browsers without WebGL and visitors who prefer reduced motion get the classic page here |
-| `/classic` | The classic one-page portfolio |
+| `/` | The 3D workspace. Phones, browsers without WebGL and visitors who prefer reduced motion get RohitOS alone here |
+| `/os` | RohitOS without the room, for "Skip to portfolio" |
+| `/classic` | Forwards to `/`. The old one-page portfolio is kept in the branch `backup/old-website` |
 
-Both read the same content from `client/src/data/`, so a new project or skill is added in one place.
+The content comes from `client/src/data/`, so a new project or skill is added in one place.
 
 ### Rebuild the room
 
@@ -138,7 +139,7 @@ There is no test framework. Small checks cover the parts that break easily; run 
 | `check-data.ts` | Every project is complete and in one group |
 | `check-contact.ts` | Contact messages survive special characters |
 | `check-prompt.ts` | Both chatbot copies match and know every project |
-| `check-gate.ts` | Who gets the 3D room and who gets the classic page |
+| `check-gate.ts` | Who gets the 3D room and who gets RohitOS alone |
 | `check-fit.ts`, `check-phase.ts` | Camera framing, and the steps between room and RohitOS |
 | `check-room.ts` | Rendered room files: complete, lined up and small enough |
 | `check-wm.ts` | RohitOS windows: open, focus, minimize, move, resize |

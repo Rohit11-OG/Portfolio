@@ -5,10 +5,8 @@ export interface Env {
   reducedMotion: boolean;
 }
 
-export const canRender3D = (e: Env): boolean => e.webgl && !e.reducedMotion;
-
 export const roomAllowed = (e: Env): boolean =>
-  canRender3D(e) && e.width >= 768 && e.width / e.height >= 1.2;
+  e.webgl && !e.reducedMotion && e.width >= 768 && e.width / e.height >= 1.2;
 
 export const prefersReducedMotion = (): boolean =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;

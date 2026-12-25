@@ -27,8 +27,8 @@ export default function FastPath({ onUse }: { onUse(): void }) {
           In a hurry? Resume + top work
         </DialogTrigger>
         <Link
-          href="/classic"
-          onClick={fadeTo(navigate, "/classic")}
+          href="/os"
+          onClick={fadeTo(navigate, "/os")}
           className="pointer-events-auto rounded-lg border border-white/40 bg-black/60 px-5 py-3 text-sm font-medium text-white backdrop-blur transition hover:bg-black/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           data-testid="link-skip"
         >

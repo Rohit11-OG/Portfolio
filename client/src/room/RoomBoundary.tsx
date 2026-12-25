@@ -1,6 +1,6 @@
 import { Component, type ReactNode } from "react";
 
-/** Reports any error below it, so the page can swap to the classic version. */
+/** Reports any error below it, so the page can go on without the room. */
 export default class RoomBoundary extends Component<{ onFail(): void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
 

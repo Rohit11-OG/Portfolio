@@ -87,4 +87,14 @@ for (const id of ["about", "skills"] as const) {
 const late = run(small, open("contact"), { type: "move", id: "about", x: 0, y: 0 }, { type: "viewport", vw: 1600, vh: 900 });
 assert.deepEqual([get(late, "contact").w, get(late, "contact").h, get(late, "about").x, get(late, "about").w], [880, 600, 0, 880]);
 reachable(late);
+
+// on a phone apps fill the screen, and the welcome window leaves the icons free
+const phone = run({ ...empty, vw: 390, vh: 780 }, open("welcome"), open("projects"));
+assert.equal(get(phone, "projects").max, true);
+const hello = get(phone, "welcome");
+assert.deepEqual([hello.max, hello.x, hello.w, hello.y + hello.h], [false, 12, 366, 768]);
+assert.ok(hello.y >= 220, `the welcome window covers the icons from ${hello.y}`);
+const sideways = get(run({ ...empty, vw: 740, vh: 304 }, open("welcome")), "welcome");
+assert.ok(sideways.x >= 312 && sideways.y >= 0 && sideways.x + sideways.w <= 740, `sideways it covers the icons from ${sideways.x}`);
+assert.equal(get(run(empty, open("projects")), "projects").max, false);
 console.log("wm ok");
