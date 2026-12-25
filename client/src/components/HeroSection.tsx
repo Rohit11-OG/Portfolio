@@ -67,8 +67,7 @@ export default function HeroSection() {
                 <div className="space-y-3">
                   <p className="text-xl md:text-2xl text-muted-foreground max-w-2xl leading-relaxed animate-slide-in-up stagger-2">
                     AI Engineer specializing in
-                    <span className="text-primary font-semibold animate-shimmer"> Computer Vision and Machine Learning </span> 
-                    for robotic automation
+                    <span className="text-primary font-semibold animate-shimmer"> Computer Vision, Deep Learning and Agentic AI </span>
                   </p>
                   <p className="text-lg text-muted-foreground max-w-xl leading-relaxed animate-slide-in-up stagger-3">
                     Building <span className="text-accent font-medium animate-pulse">production-grade ML models</span>,

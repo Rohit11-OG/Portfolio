@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Calendar, GraduationCap, Award, Trophy } from "lucide-react";
-import { certifications, education } from "@/data/education";
+import { certifications, education, publications } from "@/data/education";
 
 const certIcons = { trophy: Trophy, award: Award };
 
@@ -57,7 +57,7 @@ export default function EducationSection() {
                       {edu.achievement && (
                         <div className="flex items-center space-x-2 mt-3 animate-bounce-in stagger-3">
                           <Award className="h-4 w-4 text-primary animate-pulse" />
-                          <Badge variant="default" className="bg-gradient-to-r from-primary to-accent text-primary-foreground border-0">
+                          <Badge variant="default" className="whitespace-normal bg-gradient-to-r from-primary to-accent text-primary-foreground border-0">
                             {edu.achievement}
                           </Badge>
                         </div>
@@ -128,6 +128,26 @@ export default function EducationSection() {
               );
             })}
           </div>
+        </div>
+
+        <div className="mt-16">
+          <h3 className="text-3xl md:text-4xl font-bold mb-8 text-center">
+            <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+              Research Publication
+            </span>
+          </h3>
+          {publications.map((paper) => (
+            <Card key={paper.title} className="max-w-4xl mx-auto border-primary/10 bg-gradient-to-br from-card to-card/80">
+              <CardContent className="p-6 space-y-2">
+                <h4 className="text-lg font-semibold text-foreground">{paper.title}</h4>
+                <p className="text-sm text-primary">{paper.journal}</p>
+                <Badge variant="outline" className="text-xs bg-gradient-to-r from-primary/10 to-accent/10 border-primary/30">
+                  {paper.date}
+                </Badge>
+                <p className="text-muted-foreground leading-relaxed">{paper.description}</p>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       </div>
     </section>

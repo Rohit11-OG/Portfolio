@@ -48,11 +48,13 @@ export default function Projects({ group, asked }: AppProps) {
           </header>
           <p className="leading-relaxed text-muted-foreground">{project.description}</p>
           <div className="flex gap-2">
-            <Button asChild variant="secondary">
-              <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
-                <Github /> Code
-              </a>
-            </Button>
+            {project.githubUrl && (
+              <Button asChild variant="secondary">
+                <a href={project.githubUrl} target="_blank" rel="noopener noreferrer">
+                  <Github /> Code
+                </a>
+              </Button>
+            )}
             {project.liveUrl && (
               <Button asChild>
                 <a href={project.liveUrl} target="_blank" rel="noopener noreferrer">

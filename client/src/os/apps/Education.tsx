@@ -1,5 +1,5 @@
 import { Award, Trophy } from "lucide-react";
-import { certifications, education } from "@/data/education";
+import { certifications, education, publications } from "@/data/education";
 import Chips from "./Chips";
 
 const certIcons = { trophy: Trophy, award: Award };
@@ -38,6 +38,17 @@ export default function Education() {
             );
           })}
         </ul>
+      </section>
+      <section className="space-y-4">
+        <h3 className="text-xl font-bold">Research Publication</h3>
+        {publications.map((paper) => (
+          <article key={paper.title} className="os-card space-y-2 p-5">
+            <p className="text-sm font-medium text-accent">{paper.date}</p>
+            <h4 className="font-semibold">{paper.title}</h4>
+            <p className="text-sm font-medium text-primary">{paper.journal}</p>
+            <p className="leading-relaxed text-muted-foreground">{paper.description}</p>
+          </article>
+        ))}
       </section>
     </div>
   );

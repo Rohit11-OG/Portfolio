@@ -44,9 +44,7 @@ export default function AboutSection() {
             </span>
           </h2>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            AI Engineer specializing in Computer Vision and Machine Learning for robotic automation.
-            Certified Data Science and Generative AI Professional with hands-on expertise in 
-            <span className="text-primary font-medium"> predictive analytics and real-time vision systems</span>.
+            {profile.summary}
           </p>
         </div>
 

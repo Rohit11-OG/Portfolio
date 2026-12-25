@@ -12,13 +12,54 @@ export interface Project {
   technologies: string[];
   category: string;
   group: ProjectGroup;
-  githubUrl: string;
+  /** Left out when the code is not public. */
+  githubUrl?: string;
   liveUrl?: string;
   features: string[];
   featured?: true;
 }
 
 export const projects: Project[] = [
+  {
+    title: "Learn-Agent - Autonomous Research Agent",
+    group: "genai",
+    description: "LangGraph research agent that plans, selects among seven tools, reads sources, and reviews its own answers through a reflection loop before producing structured, citation-backed reports.",
+    technologies: ["Python", "LangGraph", "LangChain", "NVIDIA NIM", "RAG", "Gradio"],
+    category: "AI / Agents",
+    githubUrl: "https://github.com/Rohit11-OG/learn-agent",
+    features: [
+      "Autonomous multi-step research with seven tools",
+      "Semantic retrieval over a local knowledge base",
+      "Self-correction through a reflection loop",
+      "Structured reports with source-attributed output"
+    ]
+  },
+  {
+    title: "LoRA Fine-Tuning Pipeline - Automated Code Review",
+    group: "genai",
+    description: "Reproducible QLoRA fine-tuning pipeline adapting an open-weight LLM to generate actionable code review comments, with dataset preparation, adapter training, benchmark evaluation, and A/B inference serving.",
+    technologies: ["Python", "PyTorch", "PEFT", "QLoRA", "Hugging Face Transformers", "MLflow", "FastAPI", "Docker"],
+    category: "LLM Fine-Tuning / MLOps",
+    features: [
+      "End-to-end training-to-deployment workflow",
+      "Dataset preparation and QLoRA adapter training",
+      "Measurable baseline-versus-tuned comparison",
+      "Containerized A/B serving endpoint"
+    ]
+  },
+  {
+    title: "3D Gaussian Splatting Pipeline - Scene Reconstruction",
+    group: "fullstack",
+    description: "End-to-end photogrammetry pipeline reconstructing photorealistic 3D scenes from handheld photo captures, combining COLMAP structure-from-motion with Gaussian splat training and a browser-based viewer.",
+    technologies: ["Python", "PyTorch", "CUDA", "gsplat", "COLMAP", "WebGL"],
+    category: "3D Reconstruction",
+    features: [
+      "Full capture-to-render workflow from handheld photos",
+      "COLMAP structure-from-motion plus Gaussian splat training",
+      "Tuned for 6 GB consumer GPUs",
+      "Suspend-and-resume training for long optimization runs"
+    ]
+  },
   {
     title: "Robot Monitoring System",
     group: "cv",

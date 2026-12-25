@@ -1,14 +1,18 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Code, Database, Wrench, Brain, type LucideIcon } from "lucide-react";
+import { Bot, Brain, Code, Eye, Rocket, Sparkles, Users, Wrench, type LucideIcon } from "lucide-react";
 import ParallaxSection from "./ParallaxSection";
 import { skillCategories } from "@/data/skills";
 
 const categoryIcons: Record<string, LucideIcon> = {
-  "Languages": Code,
-  "Frameworks & Libraries": Brain,
-  "Tools & Platforms": Database,
-  "Core Skills": Wrench,
+  "Programming Languages": Code,
+  "Computer Vision": Eye,
+  "Deep Learning & ML": Brain,
+  "Generative AI & LLMs": Sparkles,
+  "Agentic AI & Orchestration": Bot,
+  "Frameworks & Deployment": Rocket,
+  "Core Competencies": Wrench,
+  "Soft Skills": Users,
 };
 
 export default function SkillsSection() {

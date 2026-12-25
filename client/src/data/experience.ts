@@ -10,20 +10,38 @@ export interface Role {
 
 export const experiences: Role[] = [
   {
-    period: "January 2026 – Present",
+    period: "July 2026 – Present",
     title: "AI Engineer",
     organization: "Intuitive Research and Development Pvt Ltd (IRDPL)",
     location: "Pune, India",
-    description: "Building and optimizing ML algorithms and computer vision models for production robotic systems.",
+    description: "Building computer vision, vision-language and agentic AI systems for industrial robotics, from data pipeline to production deployment.",
     achievements: [
-      "Building and optimizing ML algorithms and computer vision models for production systems",
-      "Developing deep learning solutions using PyTorch and TensorFlow for automation applications",
-      "Implementing Reinforcement Learning algorithms for intelligent decision-making systems",
-      "Managing end-to-end Computer Vision projects from data preprocessing to model deployment",
-      "Developing real-time object detection solutions (YOLO11/YOLOv8) for industrial automation",
-      "Working with advanced neural networks and vision architectures for real-world AI challenges"
+      "Engineered an agentic auto-annotation platform (SAM 3, Hugging Face, multi-agent QA) that labels datasets end-to-end with automated scoring, retry, and escalation, exporting YOLO and LabelMe formats",
+      "Developed Posture Live (YOLO11-pose, PyTorch, CUDA), a real-time ergonomic risk assessment system computing live REBA, RULA, and NIOSH scores from webcam feeds with automated session reporting",
+      "Built an automated paint defect inspection pipeline (EfficientAD, YOLO26, OpenCV) pairing unsupervised anomaly detection with a five-class defect classifier trained on 5,700+ labeled crops",
+      "Developed a vision-language QC pipeline (Qwen2.5-VL, CLIP, FastAPI, RealSense) using retrieval-augmented gating to localize industrial defects, served through a live inspection dashboard",
+      "Delivered a real-time robot monitoring system (YOLO11, OpenCV, Intel RealSense) classifying machine states at 30+ FPS with ArUco tracking, threshold alerts, and movement analytics logging",
+      "Built an STL-based detection pipeline (YOLOv8, ROS2 Humble) achieving 97.7% mAP50 on synthetic training data auto-generated from CAD models, eliminating manual annotation entirely",
+      "Designed a vision path-planning module generating six toolpath strategies for Dobot Nova 5 robotic arm painting workflows, published over custom ROS2 messages with auto-reconnect and hot reload",
+      "Designed and shipped the company website end-to-end, delivering a responsive, SEO-optimized static build with complete deployment and handover documentation"
     ],
-    technologies: ["Python", "PyTorch", "TensorFlow", "OpenCV", "YOLO11", "YOLOv8", "Computer Vision", "Deep Learning", "Reinforcement Learning", "Robotics"]
+    technologies: ["Python", "PyTorch", "SAM 3", "YOLO11", "YOLO26", "EfficientAD", "Qwen2.5-VL", "CLIP", "OpenCV", "FastAPI", "CUDA", "ROS2", "Intel RealSense"]
+  },
+  {
+    period: "January 2026 – June 2026",
+    title: "AI Intern",
+    organization: "Intuitive Research and Development Pvt Ltd (IRDPL)",
+    location: "Pune, India",
+    description: "Built pose estimation, vision integration and automation tools for robotic painting and inspection.",
+    achievements: [
+      "Built a real-time 6DoF pose estimation system (MegaPose, Ultralytics, RealSense) localizing objects from CAD/STL references with 3D wireframe overlay and segmentation-based dimensioning",
+      "Developed a multi-stream vision integration platform (PyQt6, YOLO, MegaPose, RealSense) publishing live pose and spray data over ROS2, with dynamic STL model switching, depth-based target selection, and automatic camera discovery with mock-source fallback",
+      "Implemented an NLP spray-parameter engine extracting coating specifications from PDF datasheets to derive wet film thickness, line spacing, and stroke speed as machine-readable robot configuration",
+      "Engineered a face attendance system (SCRFD, AdaFace, SQLite, Kotlin) with a detect-align-embed-match pipeline, liveness verification, and automated check-in/check-out logging via an Android client",
+      "Built a WFT gauge vision estimator (OpenCV) reading wet-film-thickness gauges through color-agnostic dot detection, mapping results to calibrated micron values across four gauge scales",
+      "Developed a point-cloud merge utility aligning multiple 3D scans across X/Y/Z orientation, and ran reinforcement learning experiments in PyTorch for robotic decision-making"
+    ],
+    technologies: ["Python", "PyTorch", "MegaPose", "Ultralytics", "OpenCV", "SCRFD", "AdaFace", "PyQt6", "ROS2", "Intel RealSense", "SQLite", "Kotlin"]
   },
   {
     period: "December 2024 – January 2025",
