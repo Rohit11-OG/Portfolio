@@ -1,4 +1,4 @@
-import { useEffect, useState, type Dispatch } from "react";
+import { forwardRef, useEffect, useState, type Dispatch } from "react";
 import { Armchair, Sparkles } from "lucide-react";
 import { APPS } from "./apps";
 import type { AppId, OpenRequest } from "./types";
@@ -25,9 +25,9 @@ function Clock() {
   );
 }
 
-export default function Taskbar({ wins, topId, dispatch, open, onBack }: Props) {
+export default forwardRef<HTMLElement, Props>(function Taskbar({ wins, topId, dispatch, open, onBack }, ref) {
   return (
-    <nav aria-label="Taskbar" className="os-taskbar">
+    <nav ref={ref} aria-label="Taskbar" className="os-taskbar">
       <button type="button" className="os-start" onClick={() => open({ app: "welcome" })}>
         <Sparkles aria-hidden="true" /> RohitOS
       </button>
@@ -40,6 +40,7 @@ export default function Taskbar({ wins, topId, dispatch, open, onBack }: Props) 
               key={id}
               type="button"
               className="os-task"
+              data-task={id}
               aria-pressed={top}
               aria-label={title}
               title={title}
@@ -58,4 +59,4 @@ export default function Taskbar({ wins, topId, dispatch, open, onBack }: Props) 
       <Clock />
     </nav>
   );
-}
+});

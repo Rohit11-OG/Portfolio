@@ -6,17 +6,20 @@ const EXIT_AT = 2100;
 const UNMOUNT_AT = 2900;
 
 /** `dismissed` ends the splash at once, for visitors who already chose where to go. */
-export default function IntroSplash({ dismissed = false }: { dismissed?: boolean }) {
+export default function IntroSplash({ dismissed = false, onExit }: { dismissed?: boolean; onExit?(): void }) {
   const [phase, setPhase] = useState<"show" | "exit" | "done">(() =>
     sessionStorage.getItem("introShown") ? "done" : "show"
   );
 
   useEffect(() => {
-    if (phase === "done") return;
+    if (phase === "done") return onExit?.();
     sessionStorage.setItem("introShown", "1");
     document.body.style.overflow = "hidden";
 
-    const exitTimer = setTimeout(() => setPhase("exit"), EXIT_AT);
+    const exitTimer = setTimeout(() => {
+      setPhase("exit");
+      onExit?.();
+    }, EXIT_AT);
     const doneTimer = setTimeout(() => {
       setPhase("done");
       document.body.style.overflow = "";
@@ -33,6 +36,7 @@ export default function IntroSplash({ dismissed = false }: { dismissed?: boolean
   useEffect(() => {
     if (!dismissed) return;
     setPhase("done");
+    onExit?.();
     document.body.style.overflow = "";
   }, [dismissed]);
 

@@ -18,7 +18,7 @@ No test framework is configured. Small assert scripts cover the risky parts. Run
 for f in script/check-*.ts; do npx tsx "$f" || break; done
 ```
 
-`check-room.ts` checks the files in `client/public/room/`. Rebuild those with `bash room-src/build.sh [stills|film|all]` (Blender 5.3, Python with Pillow and numpy; `all` takes about 15 minutes) and commit the result, because Vercel cannot run Blender.
+`check-room.ts` checks the files in `client/public/room/`. Rebuild those with `bash room-src/build.sh [stills|film|all]` (Blender 5.3, Python with Pillow and numpy; `all` takes about 45 minutes) and commit the result, because Vercel cannot run Blender.
 
 ## Architecture
 
@@ -31,7 +31,7 @@ Full-stack monorepo: React SPA client served by an Express backend, both on a si
 **Pages:** `/` is `pages/Workspace.tsx`, the 3D room that opens RohitOS. `/classic` is `pages/Classic.tsx`, the one-page portfolio. `/` also renders Classic when `roomAllowed()` in `lib/canRunRoom.ts` says no (small or tall screen, no WebGL, reduced motion) or when the room fails to load.
 
 - `client/src/data/`: all portfolio content. Both pages read it, so change text only here. The chatbot prompt is separate and exists twice: `api/chat.ts` (Vercel) and `server/routes.ts` (Express). Keep both copies equal; `check-prompt.ts` compares them.
-- `client/src/room/`: lazy-loaded. A rendered picture is projected onto a simple mesh (`ProjectedRoom.tsx`), with one component per live layer in `layers/`. `phase.ts` holds the steps idle, zooming-in, os, zooming-out; `useFilm.ts` plays the zoom films. Positions come from `/room/room.json`, written by `room-src/room.py`.
+- `client/src/room/`: lazy-loaded. A rendered picture is projected onto a simple mesh (`ProjectedRoom.tsx`), with one component per live layer in `layers/`. `phase.ts` holds the steps idle, zooming-in, os, zooming-out; `useFilm.ts` plays the zoom films (60 fps) and falls back to flying the live camera. `MonitorPin.tsx` holds the real RohitOS on the monitor during the zoom. Positions come from `/room/room.json`, written by `room-src/room.py`.
 - `client/src/os/`: RohitOS, plain HTML and CSS. It must not import `three` or `@react-three/*`. `wm.ts` is the window manager, `apps.ts` lists the apps, `os.css` holds its theme and styles.
 
 **Routing:** Client uses Wouter. Server API routes go in `server/routes.ts` under `/api` prefix. The server catch-all serves the client SPA.

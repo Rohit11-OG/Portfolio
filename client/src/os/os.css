@@ -24,7 +24,7 @@
   color-scheme: dark;
 }
 
-/* The root is the monitor's bezel. It fades in over the last frame of the zoom film. */
+/* The root is the monitor's bezel. During a zoom MonitorPin.tsx holds it on the monitor in the room. */
 .rohitos {
   position: absolute;
   inset: 0;
@@ -32,18 +32,40 @@
   padding: 10px 10px 12px;
   background: linear-gradient(#1b1b24, #0a0a0f 24%, #0a0a0f 76%, #16161d);
   color: hsl(var(--foreground));
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  transform-origin: 0 0;
 }
 
 .rohitos[data-active="false"] {
-  visibility: hidden;
-  opacity: 0;
-  transform: scale(0.97);
   pointer-events: none;
-  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
 }
 
-.rohitos[data-active="false"] * {
+.rohitos[data-phase^="zooming"] {
+  will-change: transform, opacity;
+}
+
+.rohitos[data-phase="zooming-in"] {
+  opacity: 0; /* until MonitorPin has placed it */
+}
+
+.rohitos[data-phase="idle"] {
+  visibility: hidden;
+}
+
+.rohitos[data-flown="false"] {
+  animation: os-warm-up 1s;
+}
+
+/* Too faint to see. The first drawing of RohitOS tilted, as in the flight, takes the graphics card a moment, which would stall the flight. */
+@keyframes os-warm-up {
+  from,
+  to {
+    visibility: visible;
+    opacity: 0.004;
+    transform: matrix3d(0.29, -0.0023, 0, -0.0000068, 0.0135, 0.305, 0, 0, 0, 0, 1, 0, 480, 300, 0, 1);
+  }
+}
+
+.rohitos[data-phase="idle"] * {
   animation-play-state: paused;
 }
 
@@ -210,9 +232,14 @@
   border-radius: 14px;
   background: rgb(12 12 28);
   box-shadow: 0 16px 48px rgb(0 0 0 / 0.45);
-  transition: left 0.22s ease, top 0.22s ease, width 0.22s ease, height 0.22s ease, opacity 0.22s ease,
-    transform 0.22s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-  animation: os-pop 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
+  --glide: cubic-bezier(0.16, 1, 0.3, 1);
+  transition: left 0.42s var(--glide), top 0.42s var(--glide), width 0.42s var(--glide), height 0.42s var(--glide),
+    opacity 0.3s ease, transform 0.42s var(--glide), border-color 0.2s ease, box-shadow 0.2s ease, border-radius 0.42s var(--glide);
+  animation: os-pop 0.5s var(--glide) backwards;
+}
+
+.os-window[data-still="true"] {
+  animation: none;
 }
 
 .os-window[data-top="true"] {
@@ -236,9 +263,9 @@
 .os-window[data-min="true"] {
   visibility: hidden;
   opacity: 0;
-  transform: translateY(45vh) scale(0.4);
+  transform: translate(var(--task-x, 0), var(--task-y, 45vh)) scale(0.12);
   pointer-events: none;
-  transition: opacity 0.24s ease-in, transform 0.24s ease-in, visibility 0s 0.24s;
+  transition: opacity 0.22s ease-in 0.1s, transform 0.34s cubic-bezier(0.5, 0, 0.8, 0.4), visibility 0s 0.34s;
 }
 
 /* the PDF viewer swallows clicks, which would keep its window from coming to the front */
@@ -249,7 +276,7 @@
 @keyframes os-pop {
   from {
     opacity: 0;
-    transform: translateY(24px) scale(0.9);
+    transform: translate(var(--from-x, 0), var(--from-y, 24px)) scale(0.12);
   }
 }
 
@@ -335,7 +362,7 @@
   height: 48px;
   padding: 0 8px;
   border-top: 1px solid rgb(150 130 250 / 0.25);
-  background: rgb(8 8 20 / 0.94);
+  background: rgb(8 8 20 / 0.92);
 }
 
 .os-taskbar button {
@@ -367,6 +394,7 @@
 }
 
 .os-taskbar .os-task {
+  animation: os-rise 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   flex: 0 1 190px;
   min-width: 0;
   background: rgb(255 255 255 / 0.06);

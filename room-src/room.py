@@ -46,7 +46,7 @@ def cyl(r,h,loc,m,rot=(0,0,0),par=None):return lathe([(0,-h/2),(r*.94,-h/2),(r,-
 def ball(r,loc,m,par=None,sc=(1,1,1)):
     o=lathe([(r*math.sin(math.pi*i/20),-r*math.cos(math.pi*i/20)) for i in range(21)],loc,m,(0,0,0),par,32);o.scale=sc;return o
 def tube(p,r,m,par=None,cyc=False):
-    c=bpy.data.curves.new('t','CURVE');c.dimensions='3D';c.bevel_depth=r;c.bevel_resolution=4;s=c.splines.new('NURBS');s.points.add(len(p)-1);s.order_u=min(4,len(p));s.use_endpoint_u=True;s.use_cyclic_u=cyc
+    c=bpy.data.curves.new('t','CURVE');c.dimensions='3D';c.bevel_depth=r;c.bevel_resolution=4;s=c.splines.new('NURBS');s.points.add(len(p)-1);s.order_u=min(4,len(p));s.use_endpoint_u=not cyc;s.use_cyclic_u=cyc
     for q,a in zip(s.points,p):q.co=(*a,1)
     c.materials.append(m);o=bpy.data.objects.new('t',c);C.objects.link(o);OBJ.append(o);o.parent=par
     if r<.005:SKIP.add(o)
@@ -70,7 +70,7 @@ box((6,5,.05),(0,-1.5,-.025),flo,bev=0);box((3.4,.02,.12),(-1.08,WY-.01,.06),wht
 wf=mat('wf',(.42,.38,.32),.5,0,bump=.12)
 for x in(.62,.92,1.22):box((.035 if x!=.92 else .022,.07,.84),(x,WY+.02,1.41),wf)
 for z in(1.0,1.45,1.82):box((.62,.07,.035 if z!=1.45 else .022),(.92,WY+.02,z),wf)
-box((.72,.15,.03),(.92,WY-.03,.985),wf);pic(1.9,2.2,(1.5,WY+1.6,1.72),img('city','city.png',2.4))
+box((.72,.15,.03),(.92,WY-.03,.985),wf);pic(1.9,2.2,(1.5,WY+1.6,1.72),img('city','city.png',.62))
 # curtain
 cu=mat('cur',(.23,.075,.035),.9,0,bump=.5,bs=500,Sheen_Weight=.5)
 for x0,wd in((1.16,.36),(.50,.17)):
@@ -89,20 +89,25 @@ for z in(.6,.42,.24):box((.41,.02,.165),(.7,-.16,z),wal,bev=.006);tube([(.63,-.1
 box((.92,.36,.004),(-.02,.0,T+.002),mat('mat',(.022,.025,.032),.95,0,bump=.5,bs=900,Sheen_Weight=.3))
 # monitor
 G['monitor']=len(OBJ)
-mo=empty((0,.27,T+.315));box((.70,.03,.42),(0,0,0),blk,par=mo,bev=.008);box((.3,.05,.22),(0,.035,0),blk,par=mo,bev=.02);pic(.676,.38,(0,-.0156,.007),img('os','os.png',1.6,.25),par=mo);box((.045,.03,.3),(0,.05,-.16),gry,par=mo);box((.26,.18,.012),(0,.02,-.307),gry,par=mo)
+mo=empty((0,.27,T+.315));box((.70,.03,.42),(0,0,0),blk,par=mo,bev=.008);box((.3,.05,.22),(0,.035,0),blk,par=mo,bev=.02);pic(.676,.38,(0,-.0156,.007),img('os','os.png',1.0,.2),par=mo);box((.045,.03,.3),(0,.05,-.16),gry,par=mo);box((.26,.18,.012),(0,.02,-.307),gry,par=mo)
 E['monitor']=len(OBJ)
 box((.075,.03,.03),(0,-.003,.229),blk,par=mo,bev=.012);cyl(.0105,.006,(0,-.02,.229),gls,(math.pi/2,0,0),mo);cyl(.007,.004,(0,-.018,.229),em('lens',(.1,.25,1),1.5),(math.pi/2,0,0),mo)
 G['loss']=len(OBJ)
 s2=empty((.58,.2,T+.245),-.42);box((.43,.022,.28),(0,0,0),blk,par=s2,bev=.007);pic(.41,.255,(0,-.0117,.004),img('loss','loss.png',1.5,.25),par=s2);box((.035,.025,.2),(0,.03,-.13),gry,par=s2);box((.2,.14,.01),(0,.02,-.239),gry,par=s2)
 E['loss']=len(OBJ)
 G['note']=len(OBJ)
-for f,x,z,r in(('n1.png',-.315,-.19,.1),('n2.png',.31,-.2,-.08)):pic(.072,.072,(x,-.021,z),img(f,f,0,.8),(.12,r,0),mo)
+for f,x,z,r in(('n1.png',-.315,-.2255,.1),('n2.png',.31,-.2275,-.08)):pic(.072,.072,(x,-.021,z),img(f,f,0,.8),(.12,r,0),mo)
 E['note']=len(OBJ)
 # PC
 G['rig']=len(OBJ)
 pc=empty((-.77,.2,T),.3)
 for s,l in(((.22,.44,.012),(0,0,.018)),((.22,.44,.012),(0,0,.455)),((.012,.44,.45),(-.104,0,.236)),((.22,.012,.45),(0,.214,.236))):box(s,l,blk,par=pc)
-box((.006,.43,.42),(.106,0,.236),gls,par=pc,bev=0);box((.2,.006,.42),(0,-.217,.236),gls,par=pc,bev=0);box((.16,.012,.36),(0,.19,.24),mat('pcb',(.02,.07,.06),.4),par=pc);box((.06,.3,.09),(.02,.03,.2),gry,par=pc,bev=.008);box((.05,.02,.13),(-.05,.17,.35),stl,par=pc)
+box((.006,.43,.42),(.106,0,.236),gls,par=pc,bev=0);box((.2,.006,.42),(0,-.217,.236),gls,par=pc,bev=0);box((.16,.012,.36),(0,.19,.24),mat('pcb',(.014,.03,.034),.4),par=pc)
+for i in range(15):box((.082,.07,.0016),(-.005,.14,.305+i*.0072),stl,par=pc,bev=0)
+box((.09,.076,.007),(-.005,.14,.418),blk,par=pc)
+for i in range(4):box((.0055,.03,.105),(.058+i*.0105,.165,.335),blk,par=pc,bev=.001);box((.0055,.006,.105),(.058+i*.0105,.146,.335),em('ram%d'%i,((1,.12,.05),(.9,.05,.5),(.3,.1,1),(.05,.35,1))[i],2.2),par=pc,bev=.001)
+box((.105,.27,.04),(.02,.04,.2),blk,par=pc,bev=.008);box((.107,.2,.004),(.02,.04,.206),em('gpu',(.35,.1,1),3),par=pc,bev=0);box((.11,.26,.003),(.02,.04,.2225),gry,par=pc,bev=.001)
+for x in(-.055,-.047,-.039):tube([(x,.17,.12),(x,.1,.1),(x+.03,.06,.14),(x+.04,.02,.18)],.0032,blk,pc)
 fb=mat('fan',(.05,.05,.06),.35)
 FANS=[]
 for i,c in enumerate(((1,.22,.02),(.85,.04,.3),(.08,.16,1))):
@@ -111,7 +116,7 @@ for i,c in enumerate(((1,.22,.02),(.85,.04,.3),(.08,.16,1))):
 E['rig']=len(OBJ)
 G['keyboard']=len(OBJ)
 # keyboard
-kb=empty((-.05,-.05,T+.004),.02);box((.4,.135,.016),(0,0,.012),gry,(.05,0,0),kb,.006);keys=[mat('k0',(.62,.57,.48),.5),mat('k1',(.05,.065,.085),.5),mat('k2',(.75,.22,.06),.5)]
+kb=empty((-.05,-.05,T+.004),.02);box((.4,.135,.016),(0,0,.012),gry,(.05,0,0),kb,.006);box((.404,.139,.003),(0,0,.0035),em('under',(.3,.12,1),5),(.05,0,0),kb,.001);keys=[mat('k0',(.62,.57,.48),.5),mat('k1',(.05,.065,.085),.5),mat('k2',(.75,.22,.06),.5)]
 for j in range(5):
     i=0
     while i<15:
@@ -165,8 +170,10 @@ def plant(loc,s,n,ln):
 plant((1.06,WY-.06,1.0),.8,20,.21)
 # shelf w/ books
 box((.72,.2,.025),(-.98,WY-.1,1.28),pin);x=-1.31
+SP=[(34,58,92),(120,34,28),(196,150,62),(30,72,54),(198,186,160),(70,36,84),(28,84,112),(150,74,34),(20,24,34),(92,104,64),(24,96,88),(158,52,60),(58,62,74)];SM=[(mat('cv%d'%i,tuple((v/255)**2.2 for v in c),.62,0,bump=.15,bs=300),img('sp%d'%i,'spine%d.png'%i,0,.5)) for i,c in enumerate(SP)];k=0
 while x<-.76:
-    w=random.uniform(.018,.042);hh=random.uniform(.15,.215);b=empty((x+w/2,WY-.1,1.2925));m=random.choice(bc);box((w,.13,hh),(0,0,hh/2),m,par=b,bev=.003);box((w*1.02,.132,.006),(0,0,hh*.8),brs,par=b,bev=0);box((w*1.02,.132,.003),(0,0,hh*.16),brs,par=b,bev=0);box((w*.55,.004,hh*.3),(0,-.0655,hh*.5),pap,par=b,bev=.001);x+=w+random.choice((.001,.001,.002,.006))
+    w=random.uniform(.026,.043);hh=random.uniform(.16,.215);dp=random.uniform(.12,.15);m,sp=SM[(k*5+3)%13];k+=1;b=empty((x+w/2,WY-.1-(dp-.13)/2-random.random()*.008,1.2925))
+    box((w,dp,hh),(0,0,hh/2),m,par=b,bev=.0045);box((w-.006,dp-.006,.002),(0,.002,hh+.0002),pap,par=b,bev=0);pic(w*.88,hh*.97,(0,-dp/2-.0006,hh/2),sp,par=b);x+=w+random.choice((.001,.001,.002,.005))
 plant((-.69,WY-.1,1.2925),.62,16,.2)
 # neural net wall piece
 G['network']=len(OBJ)
@@ -210,13 +217,15 @@ lamp('AREA',(1.0,WY+.5,1.75),(.1,-.2,.7),70,(.32,.47,1),.65,sy=.85);lamp('AREA',
 w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True
 for n in w.node_tree.nodes:
     if n.type=='BACKGROUND':n.inputs[0].default_value=(.02,.03,.07,1);n.inputs[1].default_value=.35
-cd=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cd);C.objects.link(co);S.camera=co;cd.lens=31;N=54
+cd=bpy.data.cameras.new('c');co=bpy.data.objects.new('c',cd);C.objects.link(co);S.camera=co;cd.lens=31;N=121
 bpy.context.view_layer.update()
 scr=mo.matrix_world@V((0,-.0156,.007));p0=V((.05,-1.75,1.3));q0=(V((-.02,.4,1.13))-p0).to_track_quat('-Z','Y')
 q1=V((0,1,0)).to_track_quat('-Z','Y');p1=scr-V((0,.676/.97/2/math.tan(cd.angle/2),0))
+d0,d1=(p0-scr).length,(p1-scr).length;FOCUS=lambda p:(p-scr).length
 def pose(i):
-    t=i/(N-1);t=4*t**3 if t<.5 else 1-(2-2*t)**3/2;return p0.lerp(p1,t),q0.slerp(q1,t)
-co.rotation_mode='QUATERNION';co.location,co.rotation_quaternion=pose(0)
+    # even steps in log(distance): the monitor grows at a steady rate instead of rushing at the end
+    t=i/(N-1);e=t*t*t*(t*(6*t-15)+10);e=.75*e+.25*t*t*(3-2*t);u=(d0-d0*(d1/d0)**e)/(d0-d1);return p0.lerp(p1,u),q0.slerp(q1,u)
+co.rotation_mode='QUATERNION';co.location,co.rotation_quaternion=pose(0);cd.dof.use_dof=True;cd.dof.aperture_fstop=1.8;cd.dof.aperture_blades=7;cd.dof.focus_distance=FOCUS(co.location)
 S.render.engine='CYCLES';S.cycles.samples=SPP;S.cycles.use_adaptive_sampling=True;S.cycles.use_denoising=True;S.cycles.max_bounces=10;S.cycles.sample_clamp_indirect=6
 pr=bpy.context.preferences.addons['cycles'].preferences
 for t in('OPTIX','CUDA'):
@@ -232,8 +241,11 @@ S.view_settings.exposure=.5
 def shoot(f):S.render.filepath=os.path.join(D,f);bpy.ops.render.render(write_still=True);print('RENDERED',f,flush=True)
 if MODE.startswith('still'):shoot(MODE+'.png')
 elif MODE.startswith('film'):
-    S.render.use_persistent_data=True;a,b=map(int,(MODE.split(':')+['0-%d'%(N-1)])[1].split('-'))
-    for i in range(a,b+1):co.location,co.rotation_quaternion=pose(i);shoot('film/%03d.png'%i)
+    S.render.use_persistent_data=True;S.render.use_motion_blur=True;S.render.motion_blur_shutter=.5;a,b=map(int,(MODE.split(':')+['0-%d'%(N-1)])[1].split('-'))
+    for i in range(N):
+        co.location,co.rotation_quaternion=pose(i);cd.dof.focus_distance=FOCUS(co.location)
+        co.keyframe_insert('location',frame=i);co.keyframe_insert('rotation_quaternion',frame=i);cd.dof.keyframe_insert('focus_distance',frame=i)
+    for i in range(a,b+1):S.frame_set(i);shoot('film/%03d.png'%i)
 else:
     R=Matrix(((1,0,0),(0,0,1),(0,-1,0)));v3=lambda v:[round(x,5) for x in R@V(v)]  # Blender z-up to three.js y-up
     def qt(q):k=(R@q.to_matrix()).to_quaternion();return [round(k.x,6),round(k.y,6),round(k.z,6),round(k.w,6)]
@@ -249,7 +261,7 @@ else:
     for k,t in nm9.items():
         c,z=bounds(k) if k!='webcam' else (mo.matrix_world@V((0,-.003,.229)),(.1,.05,.05));hs[k]=dict(center=v3(c),size=[round(abs(z[0]),4),round(abs(z[2]),4),round(abs(z[1]),4)],name=t)
     hs['rig']['size']=[.26,.46,.05]
-    c=mo.matrix_world@V((-.315,-.021,-.19));hs['note'].update(center=v3(c),size=[.08,.08,.01])
+    c=mo.matrix_world@V((-.315,-.021,-.2255));hs['note'].update(center=v3(c),size=[.08,.08,.01])
     hexc=lambda c:'#%02x%02x%02x'%tuple(int(255*x**(1/2.2)) for x in c)
     man=dict(aspect=1.6,vfov=round(math.degrees(2*math.atan(math.tan(cd.angle/2)/1.6)),5),path=[dict(pos=v3(pose(i)[0]),quat=qt(pose(i)[1])) for i in range(N)],
       screens=dict(os=screen(mo,0,-.0156,.007,.676,.38),loss=screen(s2,0,-.0117,.004,.41,.255)),net=[[v3(nn.matrix_world@a) for a in l] for l in P],

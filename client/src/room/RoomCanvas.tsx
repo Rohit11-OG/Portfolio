@@ -11,6 +11,7 @@ interface Props {
   filmFrame: () => number | null;
   filmVisible: () => boolean;
   lampOn: boolean;
+  lit: boolean;
   onReady(): void;
   onLost(): void;
   children?: ReactNode;
@@ -40,7 +41,7 @@ function KeepSmooth({ onSlow }: { onSlow(): void }) {
 }
 
 export default function RoomCanvas({
-  manifest, phase, filmFrame, filmVisible, lampOn, onReady, onLost, children,
+  manifest, phase, filmFrame, filmVisible, lampOn, lit, onReady, onLost, children,
 }: Props) {
   const [hidden, setHidden] = useState(document.hidden);
   const [maxDpr, setMaxDpr] = useState(1.5);
@@ -64,8 +65,8 @@ export default function RoomCanvas({
       style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
     >
       <Suspense fallback={null}>
-        <CameraRig manifest={manifest} filmFrame={filmFrame} />
-        <ProjectedRoom manifest={manifest} lampOn={lampOn} depthOnly={filmVisible} />
+        <CameraRig manifest={manifest} filmFrame={filmFrame} lit={lit} />
+        <ProjectedRoom manifest={manifest} lampOn={lampOn} hurry={phase !== "idle"} depthOnly={filmVisible} />
         {children}
         <FirstFrame onReady={onReady} />
         <KeepSmooth onSlow={() => setMaxDpr(1)} />

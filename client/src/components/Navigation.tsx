@@ -3,6 +3,7 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Box, Moon, Sun, Menu, X } from "lucide-react";
 import { readEnv, roomAllowed } from "@/lib/canRunRoom";
+import { fadeTo } from "@/lib/fadeTo";
 import { useTheme } from "./ThemeProvider";
 
 interface NavigationProps {
@@ -12,7 +13,7 @@ interface NavigationProps {
 export default function Navigation({ className = "" }: NavigationProps) {
   const { theme, setTheme } = useTheme();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [path] = useLocation();
+  const [path, navigate] = useLocation();
   const [canRunRoom] = useState(() => roomAllowed(readEnv()));
 
   const navItems = [
@@ -57,7 +58,7 @@ export default function Navigation({ className = "" }: NavigationProps) {
             {/* On "/" this page only shows because the room could not run, so a link to it would do nothing. */}
             {canRunRoom && path === "/classic" && (
               <Button asChild size="sm" variant="outline" className="magnetic-button border-primary/30">
-                <Link href="/" aria-label="Enter 3D workspace" data-testid="link-3d-workspace">
+                <Link href="/" onClick={fadeTo(navigate, "/")} aria-label="Enter 3D workspace" data-testid="link-3d-workspace">
                   <Box /> <span className="hidden lg:inline">Enter 3D workspace</span>
                 </Link>
               </Button>

@@ -1,20 +1,13 @@
 import math,random,sys,os
-from PIL import Image,ImageDraw,ImageFont,ImageFilter
+from PIL import Image,ImageChops,ImageDraw,ImageFont,ImageFilter
 random.seed(4);O=os.path.join(sys.argv[1],'tex')
 F=lambda n,s:ImageFont.truetype('C:/Windows/Fonts/'+n,s)
 def grad(w,h,a,b):
     im=Image.new('RGB',(1,h))
     for y in range(h):im.putpixel((0,y),tuple(int(a[i]+(b[i]-a[i])*y/h) for i in range(3)))
     return im.resize((w,h))
-# RohitOS
-im=grad(1920,1080,(18,22,58),(84,48,130));d=ImageDraw.Draw(im,'RGBA')
-for i in range(16):d.line([(x,700+i*24+math.sin(x/260+i*.35)*120) for x in range(0,1921,12)],fill=(170,170,255,28+i*3),width=3)
-for i,(t,c) in enumerate([('Projects',(139,92,246)),('Resume',(34,190,220)),('Experience',(240,160,40)),('Skills',(52,200,150)),('Assistant',(240,110,175))]):
-    y=60+i*180;d.rounded_rectangle((70,y,170,y+100),24,fill=c);d.text((120,y+50),t[0],font=F('segoeuib.ttf',52),fill='white',anchor='mm');d.text((120,y+126),t,font=F('segoeui.ttf',28),fill='white',anchor='mm')
-d.rounded_rectangle((500,240,1500,800),28,fill=(12,12,28,240),outline=(150,130,250),width=3);d.text((550,275),'Welcome to RohitOS',font=F('segoeui.ttf',34),fill=(170,180,250))
-d.text((550,390),"Hi, I'm Rohit.",font=F('segoeuib.ttf',84),fill='white');d.text((550,510),'AI Engineer: vision, GenAI and agents',font=F('segoeui.ttf',42),fill=(215,210,250))
-for x,t,c in((550,'Open resume',(120,85,235)),(890,'Show projects',(48,46,110))):d.rounded_rectangle((x,640,x+300,730),20,fill=c);d.text((x+150,685),t,font=F('segoeuib.ttf',36),fill='white',anchor='mm')
-d.rectangle((0,1010,1920,1080),fill=(8,8,20,230));d.text((40,1045),'RohitOS',font=F('segoeuib.ttf',34),fill=(190,180,250),anchor='lm');d.text((1880,1045),'23:47',font=F('segoeui.ttf',32),fill='white',anchor='rm');im.save(O+'/os.png')
+# RohitOS: a screenshot of the real thing, so the monitor and the live desktop are the same picture
+Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'os.webp')).convert('RGB').save(O+'/os.png')
 # loss
 im=Image.new('RGB',(1280,800),(9,11,20));d=ImageDraw.Draw(im)
 for i in range(7):d.line((110,130+i*90,1230,130+i*90),fill=(32,38,58),width=2)
@@ -37,17 +30,40 @@ for k in range(26):d.line([(x,760+k*13-190*math.exp(-((x-450+math.sin(k)*70)/ (1
 d.text((450,190),'GRADIENT\nDESCENT',font=F('ariblk.ttf',108),fill=(236,226,204),anchor='mm',align='center',spacing=-4);d.text((450,1140),'one step at a time',font=F('georgiai.ttf',46),fill=(232,190,120),anchor='mm');im.save(O+'/p2.png')
 for n,t,c in(('n1.png','hire\nme :)',(248,208,80)),('n2.png','ship\nthe demo',(246,140,120)),('n3.png','drink\nwater',(140,205,200))):
     im=Image.new('RGB',(400,400),c);ImageDraw.Draw(im).text((200,200),t,font=F('segoeprb.ttf',84),fill=(45,35,25),anchor='mm',align='center',spacing=0);im.save(O+'/'+n)
-# city
-im=grad(1200,1400,(9,16,42),(96,66,96));d=ImageDraw.Draw(im)
-for k in range(3):
-    x=0
-    while x<1200:
-        w=random.randint(70,170);h=[620,460,280][k]+random.randint(-130,150);b=[(26,30,58),(16,19,40),(8,10,22)][k];d.rectangle((x,1400-h,x+w,1400),fill=b)
-        for a in range(x+9,x+w-12,19):
-            for y in range(1410-h,1400,26):
-                if random.random()>[.72,.62,.66][k]:d.rectangle((a,y,a+9,y+12),fill=random.choice([(255,205,120),(255,175,85),(190,215,255)]))
-        x+=w+5
-im.filter(ImageFilter.GaussianBlur(2.6)).save(O+'/city.png')
+# city: hazy layers, lit floors, moon. The camera's depth of field does the blurring.
+W,H=1800,2100;im=Image.new('RGB',(1,H));stops=[(0,(6,10,34)),(.45,(32,30,84)),(.62,(98,58,122)),(.74,(206,112,112)),(1,(240,160,110))]
+for y in range(H):
+    t=y/H;k=next(i for i in range(4) if t<=stops[i+1][0]);(p,a),(q,b)=stops[k],stops[k+1];im.putpixel((0,y),tuple(int(a[i]+(b[i]-a[i])*(t-p)/(q-p)) for i in range(3)))
+im=im.resize((W,H));d=ImageDraw.Draw(im,'RGBA')
+for _ in range(260):
+    x,y,r=random.randrange(W),int(random.random()**1.4*H*.55),random.choice((1,1,1,2));d.ellipse((x-r,y-r,x+r,y+r),fill=(235,235,255,random.randint(70,220)))
+glow=Image.new('RGB',(W,H));g=ImageDraw.Draw(glow);g.ellipse((700,640,880,820),fill=(150,150,190));glow=glow.filter(ImageFilter.GaussianBlur(70));im=ImageChops.add(im,glow);d=ImageDraw.Draw(im,'RGBA');d.ellipse((745,685,835,775),fill=(250,244,226))
+for k,(base,var,body,lit,cw,ch) in enumerate(((900,230,(92,66,120),.34,7,9),(720,240,(50,42,88),.4,9,12),(500,220,(24,24,56),.42,12,15),(270,130,(10,11,28),.46,16,20))):
+    x=-30
+    while x<W:
+        w=random.randint(90,210);h=base+random.randint(-var,var);top=H-h;d.rectangle((x,top,x+w,H),fill=body);d.rectangle((x,top,x+4,H),fill=tuple(min(255,c+26) for c in body))
+        if random.random()<.5:d.rectangle((x+w*.25,top-26,x+w*.7,top),fill=body)
+        if random.random()<.45:
+            ax=x+w*.5;d.line((ax,top-110,ax,top),fill=body,width=5);d.ellipse((ax-6,top-118,ax+6,top-106),fill=(255,60,50))
+        warm=random.random()<.75
+        for y in range(top+16,H,ch+9):
+            floor=random.random()
+            for a in range(x+10,x+w-cw-6,cw+7):
+                if random.random()<(.95 if floor<.08 else lit*.75):
+                    c=random.choice(((255,196,110),(255,170,82),(255,222,160)) if warm else ((180,212,255),(210,228,255),(255,226,170)));d.rectangle((a,y,a+cw,y+ch),fill=(*c,random.randint(90,255)))
+        x+=w+random.choice((2,6,14))
+    haze=grad(W,H,(0,0,0),(46,26,38));im=ImageChops.add(im,haze) if k<3 else im;d=ImageDraw.Draw(im,'RGBA')
+im.filter(ImageFilter.GaussianBlur(1)).save(O+'/city.png')
+# book spines
+for i,(t,c,s) in enumerate((('DEEP LEARNING',(34,58,92),0),('COMPUTER VISION',(120,34,28),1),('LINEAR ALGEBRA',(196,150,62),2),('ROBOTICS',(30,72,54),0),('PROBABILITY',(198,186,160),1),('AGENTS',(70,36,84),2),('PYTHON',(28,84,112),1),('STATISTICS',(150,74,34),0),('NEURAL NETS',(20,24,34),2),('OPTIMIZATION',(92,104,64),1),('TRANSFORMERS',(24,96,88),0),('REINFORCEMENT',(158,52,60),1),('LINUX',(58,62,74),2))):
+    im=Image.new('RGB',(1200,190),c);d=ImageDraw.Draw(im);dark=sum(c)<430;ink=(226,186,104) if dark else (52,36,22)
+    for x in((60,68,1132,1140) if s==0 else (90,110,1090,1110) if s==1 else (40,240,960,1160)):d.rectangle((x,0,x+(5 if s==0 else 9),190),fill=ink)
+    if s==2:d.rectangle((250,22,950,168),outline=ink,width=4)
+    n=92 if len(t)<12 else 78;d.text((600,95),t,font=F(('georgiab.ttf','segoeuib.ttf','ariblk.ttf')[s],n if s<2 else n-22),fill=ink,anchor='mm')
+    px=im.load()
+    for _ in range(26000):
+        x,y=random.randrange(1200),random.randrange(190);v=random.randint(-14,14);px[x,y]=tuple(max(0,min(255,a+v)) for a in px[x,y])
+    im.rotate(-90,expand=True).save(O+'/spine%d.png'%i)
 
 # desk papers and phone
 for n,sd in(('s1.png',1),('s2.png',2)):

@@ -4,17 +4,21 @@ import * as THREE from "three";
 import { coverVfov } from "./fit";
 import type { RoomManifest } from "./manifest";
 
-const DRIFT_X = 0.03; // metres
-const DRIFT_Y = 0.015;
+const DRIFT_X = 0.036; // metres
+const DRIFT_Y = 0.018;
+const SWAY = 0.005; // the room never stands completely still
+/** The view starts this much closer and eases out when the lights come on. */
+export const CLOSER = 1.07;
 const LOOK_DISTANCE = 2.2; // the camera keeps facing a point this far ahead while it drifts
 
 interface Props {
   manifest: RoomManifest;
   /** Frame along the camera path, or null when resting at the chair. */
   filmFrame: () => number | null;
+  lit: boolean;
 }
 
-export default function CameraRig({ manifest, filmFrame }: Props) {
+export default function CameraRig({ manifest, filmFrame, lit }: Props) {
   const size = useThree((s) => s.size);
   const poses = useMemo(
     () =>
@@ -24,21 +28,24 @@ export default function CameraRig({ manifest, filmFrame }: Props) {
       })),
     [manifest],
   );
-  const drift = useMemo(() => ({ x: 0, y: 0, turn: new THREE.Quaternion(), euler: new THREE.Euler() }), []);
+  const drift = useMemo(() => ({ x: 0, y: 0, zoom: CLOSER, turn: new THREE.Quaternion(), euler: new THREE.Euler() }), []);
 
-  useFrame(({ camera, pointer }, dt) => {
+  useFrame(({ camera, pointer, clock }, dt) => {
     const cam = camera as THREE.PerspectiveCamera;
     const fov = coverVfov(manifest.vfov, manifest.aspect, size.width / size.height);
-    if (cam.fov !== fov) {
+    const frame = filmFrame();
+    const resting = frame === null;
+    if (lit || !resting) drift.zoom += (1 - drift.zoom) * (1 - Math.exp(-dt * (resting ? 1.7 : 30)));
+    if (drift.zoom < 1.0005) drift.zoom = 1;
+    if (cam.fov !== fov || cam.zoom !== drift.zoom) {
       cam.fov = fov;
+      cam.zoom = drift.zoom;
       cam.updateProjectionMatrix();
     }
 
-    const frame = filmFrame();
-    const resting = frame === null;
     const ease = 1 - Math.exp(-dt * (resting ? 3 : 40));
-    drift.x += ((resting ? pointer.x * DRIFT_X : 0) - drift.x) * ease;
-    drift.y += ((resting ? pointer.y * DRIFT_Y : 0) - drift.y) * ease;
+    drift.x += ((resting ? pointer.x * DRIFT_X + SWAY * Math.sin(clock.elapsedTime * 0.31) : 0) - drift.x) * ease;
+    drift.y += ((resting ? pointer.y * DRIFT_Y + SWAY * 0.6 * Math.sin(clock.elapsedTime * 0.43) : 0) - drift.y) * ease;
 
     const last = poses.length - 1;
     const f = THREE.MathUtils.clamp(frame ?? 0, 0, last);

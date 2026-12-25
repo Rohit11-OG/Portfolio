@@ -66,7 +66,7 @@ Both read the same content from `client/src/data/`, so a new project or skill is
 The rendered files in `client/public/room/` are committed, because the hosting cannot run Blender. Rebuild them after changing anything in `room-src/`:
 
 ```bash
-bash room-src/build.sh          # everything, about 15 minutes on an RTX 4050
+bash room-src/build.sh          # everything, about 45 minutes on an RTX 4050
 bash room-src/build.sh stills   # room images, 3D mesh and social preview
 bash room-src/build.sh film     # the two zoom films
 ```

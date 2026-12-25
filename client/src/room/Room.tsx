@@ -1,7 +1,9 @@
-import { lazy, Suspense, useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import type { OpenRequest } from "@/os/types";
 import Hotspots, { HotspotTracker, type HotspotRefs } from "./Hotspots";
+import MonitorPin from "./MonitorPin";
 import RoomCanvas from "./RoomCanvas";
+import Ambient from "./layers/Ambient";
 import Detections from "./layers/Detections";
 import Fans from "./layers/Fans";
 import Glow from "./layers/Glow";
@@ -21,6 +23,8 @@ const OPENS: Partial<Record<HotspotId, OpenRequest>> = {
 };
 
 interface Props {
+  /** The intro is over and the lamp may come on. */
+  lit: boolean;
   onReady(): void;
   onFail(): void;
   onPhase(phase: RoomPhase): void;
@@ -42,7 +46,7 @@ export default function Room(props: Props) {
   return manifest && <LoadedRoom manifest={manifest} {...props} />;
 }
 
-function LoadedRoom({ manifest, onReady, onFail, onPhase }: Props & { manifest: RoomManifest }) {
+function LoadedRoom({ manifest, lit, onReady, onFail, onPhase }: Props & { manifest: RoomManifest }) {
   const [{ phase, pending }, dispatch] = useReducer(phaseReducer, { phase: "idle", pending: null });
   const [ready, setReady] = useState(false);
   const [lampOn, setLampOn] = useState(true);
@@ -52,11 +56,17 @@ function LoadedRoom({ manifest, onReady, onFail, onPhase }: Props & { manifest: 
   const powered = useRef(false);
   const lastPicked = useRef<HotspotId>("monitor");
   const buttons: HotspotRefs = useRef({});
+  const desktop = useRef<HTMLDivElement>(null);
 
   const filmDone = useCallback(() => dispatch({ type: "filmDone" }), []);
   const film = useFilm(phase, manifest.path.length, filmDone);
 
   useEffect(() => onPhase(phase), [phase, onPhase]);
+
+  // MonitorPin moves RohitOS during a zoom. At rest it stands where the style sheet puts it.
+  useLayoutEffect(() => {
+    if (desktop.current && !phase.startsWith("zooming")) desktop.current.style.transform = desktop.current.style.opacity = "";
+  }, [phase]);
 
   // coming back from RohitOS, focus returns to the object that was used
   const previous = useRef(phase);
@@ -89,38 +99,35 @@ function LoadedRoom({ manifest, onReady, onFail, onPhase }: Props & { manifest: 
     onReady();
   }, [onReady]);
 
-  const videoClass = "absolute inset-0 h-full w-full object-cover";
   return (
     <>
-      {/* The canvas is opaque while resting, so the films can wait underneath it. */}
-      <video ref={film.inRef} className={videoClass} src={ready ? "/room/zoom-in.mp4" : undefined} preload="auto" muted playsInline aria-hidden="true" />
-      <video ref={film.outRef} className={videoClass} src={ready ? "/room/zoom-out.mp4" : undefined} preload="auto" muted playsInline aria-hidden="true"
-        style={{ visibility: phase === "zooming-out" ? "visible" : "hidden" }} />
+      <video ref={film.inRef} className="invisible absolute" src={ready ? "/room/zoom-in.mp4" : undefined} preload="auto" muted playsInline aria-hidden="true" />
+      <video ref={film.outRef} className="invisible absolute" src={ready ? "/room/zoom-out.mp4" : undefined} preload="auto" muted playsInline aria-hidden="true" />
+      {/* The film. The room's canvas above it is opaque while resting. */}
+      <canvas ref={film.pictureRef} className="absolute inset-0 h-full w-full object-cover" aria-hidden="true" />
       <RoomCanvas
         manifest={manifest}
         phase={phase}
         filmFrame={film.filmFrame}
         filmVisible={film.filmVisible}
-        lampOn={lampOn || phase !== "idle"}
+        lampOn={(lampOn && lit) || phase !== "idle"}
+        lit={lit}
         onReady={markReady}
         onLost={lost}
       >
         <Network net={manifest.net} burst={burst} />
         <Fans fans={manifest.fans} boost={boost} />
         <Screens screens={manifest.screens} />
-        <Detections items={manifest.detections} on={boxesOn && phase === "idle"} />
+        <Detections items={manifest.detections} on={boxesOn && lit && phase === "idle"} />
         <Glow bulbs={manifest.bulbs} eyes={manifest.eyes} />
+        <Ambient detections={manifest.detections} />
+        <MonitorPin manifest={manifest} phase={phase} filmFrame={film.filmFrame} desktop={desktop} />
         <HotspotTracker manifest={manifest} refs={buttons} />
       </RoomCanvas>
-      {phase === "zooming-in" && film.waiting && (
-        <p role="status" className="pointer-events-none absolute inset-x-0 bottom-9 text-center text-base text-white/90 [text-shadow:0_1px_8px_#000]">
-          Powering on…
-        </p>
-      )}
-      <Hotspots manifest={manifest} refs={buttons} active={ready && phase === "idle"} onPick={pick} />
+      <Hotspots manifest={manifest} refs={buttons} active={ready && lit && phase === "idle"} onPick={pick} />
       {ready && (
         <Suspense fallback={null}>
-          <Desktop active={phase === "os"} request={pending} onBack={back} />
+          <Desktop ref={desktop} phase={phase} request={pending} onBack={back} />
         </Suspense>
       )}
     </>

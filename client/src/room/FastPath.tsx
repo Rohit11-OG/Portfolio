@@ -1,13 +1,15 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Download, ExternalLink, Github, Linkedin, Mail } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { profile } from "@/data/profile";
 import { projects } from "@/data/projects";
+import { fadeTo } from "@/lib/fadeTo";
 
 /** For visitors short on time. Plain HTML in the main bundle, so it works before the room has loaded. */
 export default function FastPath({ onUse }: { onUse(): void }) {
   const [open, setOpen] = useState(false);
+  const [, navigate] = useLocation();
   const show = (next: boolean) => {
     setOpen(next);
     if (next) onUse();
@@ -26,7 +28,7 @@ export default function FastPath({ onUse }: { onUse(): void }) {
         </DialogTrigger>
         <Link
           href="/classic"
-          onClick={onUse}
+          onClick={fadeTo(navigate, "/classic")}
           className="pointer-events-auto rounded-lg border border-white/40 bg-black/60 px-5 py-3 text-sm font-medium text-white backdrop-blur transition hover:bg-black/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           data-testid="link-skip"
         >

@@ -5,7 +5,7 @@ A=sys.argv[sys.argv.index('--')+1:];D,OUT=A[0],A[1]
 F=sorted(f for f in os.listdir(D) if f.endswith('.png'))
 if 'reverse' in A:F.reverse()
 S=bpy.context.scene;im=bpy.data.images.load(os.path.join(D,F[0]));w,h=im.size
-S.render.resolution_x,S.render.resolution_y,S.render.resolution_percentage=w,h,100;S.render.fps=30;S.frame_start=1;S.frame_end=len(F)
+S.render.resolution_x,S.render.resolution_y,S.render.resolution_percentage=w,h,100;S.render.fps=60;S.frame_start=1;S.frame_end=len(F)
 S.view_settings.view_transform='Standard';S.view_settings.look='None'
 e=S.sequence_editor_create();s=e.strips.new_image('film',os.path.join(D,F[0]),1,1)
 for f in F[1:]:s.elements.append(f)

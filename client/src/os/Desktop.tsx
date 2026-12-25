@@ -1,8 +1,9 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useReducer, useRef } from "react";
+import { forwardRef, memo, useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { APPS } from "./apps";
 import Taskbar from "./Taskbar";
 import Wallpaper from "./Wallpaper";
 import Window from "./Window";
+import type { RoomPhase } from "@/room/phase";
 import type { AppId, AppProps, OpenRequest } from "./types";
 import { topWindow, wmReducer } from "./wm";
 import "./os.css";
@@ -10,9 +11,12 @@ import "./os.css";
 const ICONS: AppId[] = ["projects", "resume", "experience", "skills", "assistant", "about", "education", "contact"];
 
 interface Props {
-  /** Off while the room shows. RohitOS stays mounted, so windows and the chat survive a trip back. */
-  active: boolean;
-  /** What to open each time RohitOS becomes active. */
+  /**
+   * RohitOS stays mounted while the room shows, so windows and the chat survive a trip back. During a zoom
+   * it is visible on the monitor (see MonitorPin), but takes no input until it fills the page.
+   */
+  phase: RoomPhase;
+  /** What to open on the way in. */
   request: OpenRequest | null;
   onBack(): void;
 }
@@ -23,11 +27,15 @@ const Content = memo(function Content({ id, ...props }: AppProps & { id: AppId }
   return <Component {...props} />;
 });
 
-export default function Desktop({ active, request, onBack }: Props) {
+export default forwardRef<HTMLDivElement, Props>(function Desktop({ phase, request, onBack }, root) {
+  const active = phase === "os";
   const [wm, dispatch] = useReducer(wmReducer, { wins: [], vw: 1280, vh: 720 });
+  const [flown, setFlown] = useState(false);
   const area = useRef<HTMLDivElement>(null);
   const icons = useRef<Partial<Record<AppId, HTMLButtonElement | null>>>({});
   const windows = useRef<Partial<Record<AppId, HTMLElement | null>>>({});
+  const taskbar = useRef<HTMLElement>(null);
+  const opened = useRef<OpenRequest | null>(null);
   const lastTop = useRef<AppId>("projects");
   const top = topWindow(wm);
   const topId = top?.id;
@@ -62,12 +70,29 @@ export default function Desktop({ active, request, onBack }: Props) {
     if (!windows.current[topId]?.contains(document.activeElement)) focusWindow(topId);
   };
 
-  // Focusing a window also raises it, so on arrival either open the request or restore focus, never both.
+  // The request opens during the flight, so it is already on the monitor on arrival. Focusing a window also
+  // raises it, so never open and restore focus in one go: the old front window would win.
   useEffect(() => {
-    if (!active) return;
-    if (request) open(request);
-    else focusFront();
-  }, [active, request, open]);
+    if (phase === "idle" || phase === "zooming-out") opened.current = null;
+    else if (request && opened.current !== request) {
+      opened.current = request;
+      open(request);
+    } else if (active) focusFront();
+  }, [phase, request, open]);
+
+  useEffect(() => {
+    if (phase !== "idle") setFlown(true);
+  }, [phase]);
+
+  // Where a window grows out of and shrinks into, in desktop pixels. Offsets, because a zoom transforms the page.
+  const iconAt = useCallback((id: AppId) => {
+    const el = icons.current[id];
+    return el ? { x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + 33 } : null;
+  }, []);
+  const taskAt = useCallback((id: AppId) => {
+    const el = taskbar.current?.querySelector<HTMLElement>(`[data-task="${id}"]`);
+    return el ? { x: el.offsetLeft + el.offsetWidth / 2, y: area.current!.clientHeight + 24 } : null;
+  }, []);
 
   useEffect(() => {
     if (active) focusFront();
@@ -87,7 +112,7 @@ export default function Desktop({ active, request, onBack }: Props) {
   }, [active, topId, close, onBack]);
 
   return (
-    <div className="rohitos dark" data-active={active}>
+    <div ref={root} className="rohitos dark" data-active={active} data-phase={phase} data-flown={flown} {...(active ? {} : { inert: "" })}>
       <div className="os-screen">
         <Wallpaper />
         <div ref={area} className="os-area">
@@ -117,15 +142,18 @@ export default function Desktop({ active, request, onBack }: Props) {
               ref={(el) => (windows.current[win.id] = el)}
               win={win}
               top={win.id === topId}
+              still={phase === "zooming-in" && win.id === "welcome"}
               dispatch={dispatch}
               onClose={close}
+              iconAt={iconAt}
+              taskAt={taskAt}
             >
               <Content id={win.id} group={win.group} asked={win.asked} open={open} />
             </Window>
           ))}
         </div>
-        <Taskbar wins={wm.wins} topId={topId} dispatch={dispatch} open={open} onBack={onBack} />
+        <Taskbar ref={taskbar} wins={wm.wins} topId={topId} dispatch={dispatch} open={open} onBack={onBack} />
       </div>
     </div>
   );
-}
+});

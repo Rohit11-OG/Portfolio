@@ -31,4 +31,4 @@ export interface RoomManifest {
   hotspots: Record<HotspotId, { center: Vec3; size: Vec3; name: string }>;
 }
 
-export const FILM_FPS = 30;
+export const FILM_FPS = 60;

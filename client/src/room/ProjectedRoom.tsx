@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF, useTexture } from "@react-three/drei";
 import * as THREE from "three";
@@ -26,26 +26,41 @@ const fragmentShader = /* glsl */ `
   }
 `;
 
+/** An old bulb: two short tries, then it glows up. `t` in seconds. */
+function warmUp(t: number) {
+  if (t < 0.06) return 0.55;
+  if (t < 0.16) return 0.12;
+  if (t < 0.22) return 0.75;
+  if (t < 0.3) return 0.35;
+  return 0.35 + 0.65 * THREE.MathUtils.smoothstep(t, 0.3, 0.9);
+}
+
 interface Props {
   manifest: RoomManifest;
   lampOn: boolean;
+  /** True while flying: the film has the lamp on, so the switch must be quick and without a flicker. */
+  hurry: boolean;
   /** True while the film shows behind the canvas: the room then only hides layers behind furniture. */
   depthOnly: () => boolean;
 }
 
 /** Projects the chair-view render back onto the room's own geometry, so a small camera move has real parallax. */
-export default function ProjectedRoom({ manifest, lampOn, depthOnly }: Props) {
+export default function ProjectedRoom({ manifest, lampOn, hurry, depthOnly }: Props) {
   const { scene } = useGLTF("/room/room.glb", false);
-  const on = useTexture("/room/room-on.webp");
-  const offReady = useRef(false);
+  const [on, off] = useTexture(["/room/room-on.webp", "/room/room-off.webp"]);
+  const switched = useRef({ on: false, for: 0 });
 
   const material = useMemo(() => {
     const projector = new THREE.PerspectiveCamera(manifest.vfov, manifest.aspect, 0.05, 50);
     projector.position.fromArray(manifest.path[0].pos);
     projector.quaternion.fromArray(manifest.path[0].quat);
     projector.updateMatrixWorld();
-    on.generateMipmaps = false;
-    on.minFilter = THREE.LinearFilter;
+    // the picture is wider than most screens, so it needs mipmaps to stay calm while the camera drifts
+    for (const picture of [on, off]) {
+      picture.minFilter = THREE.LinearMipmapLinearFilter;
+      picture.anisotropy = 4;
+      picture.needsUpdate = true;
+    }
     return new THREE.ShaderMaterial({
       vertexShader,
       fragmentShader,
@@ -53,22 +68,11 @@ export default function ProjectedRoom({ manifest, lampOn, depthOnly }: Props) {
       uniforms: {
         uProjector: { value: projector.projectionMatrix.clone().multiply(projector.matrixWorldInverse) },
         uOn: { value: on },
-        uOff: { value: on },
-        uLamp: { value: 1 },
+        uOff: { value: off },
+        uLamp: { value: 0 },
       },
     });
-  }, [manifest, on]);
-
-  // The lamp-off picture is not needed for the first view, so it loads afterwards.
-  useEffect(() => {
-    const off = new THREE.TextureLoader().load("/room/room-off.webp", (t) => {
-      t.generateMipmaps = false;
-      t.minFilter = THREE.LinearFilter;
-      material.uniforms.uOff.value = t;
-      offReady.current = true;
-    });
-    return () => off.dispose();
-  }, [material]);
+  }, [manifest, on, off]);
 
   const mesh = useMemo(() => {
     const copy = scene.clone();
@@ -79,8 +83,12 @@ export default function ProjectedRoom({ manifest, lampOn, depthOnly }: Props) {
   }, [scene, material]);
 
   useFrame((_, dt) => {
+    const s = switched.current;
+    s.for = s.on === lampOn ? s.for + dt : 0;
+    s.on = lampOn;
     const u = material.uniforms.uLamp;
-    if (offReady.current) u.value = THREE.MathUtils.clamp(u.value + (lampOn ? dt : -dt) / 0.3, 0, 1);
+    if (hurry || !lampOn) u.value = THREE.MathUtils.clamp(u.value + (lampOn ? dt : -dt) / 0.15, 0, 1);
+    else if (u.value < 1) u.value = Math.max(warmUp(s.for), s.for > 0.3 ? u.value : 0);
     material.colorWrite = !depthOnly();
   });
 

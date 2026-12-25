@@ -966,13 +966,54 @@
   border-radius: 12px;
   cursor: pointer;
   outline: none;
-  transition: box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
-.room-hotspot:hover,
+/* four corners that close in on the object, like a camera finding focus */
+.room-hotspot::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  --line: linear-gradient(rgb(255 226 184), rgb(255 226 184));
+  background:
+    var(--line) 0 0 / 20px 2px, var(--line) 0 0 / 2px 20px, var(--line) 100% 0 / 20px 2px, var(--line) 100% 0 / 2px 20px,
+    var(--line) 0 100% / 20px 2px, var(--line) 0 100% / 2px 20px, var(--line) 100% 100% / 20px 2px, var(--line) 100% 100% / 2px 20px;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 0 6px rgb(255 180 100 / 0.9));
+  opacity: 0;
+  transition: inset 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+}
+
+.room-hotspot:is(:hover, :focus-visible)::before {
+  inset: 0;
+  opacity: 1;
+}
+
 .room-hotspot:focus-visible {
-  background-color: rgb(255 200 130 / 0.06);
-  box-shadow: 0 0 0 2px rgb(255 214 160 / 0.75), 0 0 32px rgb(255 180 100 / 0.35);
+  background-color: rgb(255 200 130 / 0.08);
+}
+
+/* between the room and the classic page */
+::view-transition-old(root) {
+  animation: page-out 0.45s cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: page-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: scale(1.06);
+    filter: blur(10px);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
 }
 
 .room-hotspot-name {
