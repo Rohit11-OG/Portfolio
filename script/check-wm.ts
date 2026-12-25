@@ -76,4 +76,15 @@ reachable(small);
 const about = get(small, "about");
 assert.ok(about.x >= 0 && about.x + about.w <= 800 && about.y + about.h <= 500, "a fully visible window stays fully visible");
 assert.equal(run(small, { type: "viewport", vw: 800, vh: 500 }), small);
+
+// a shrink is temporary: growing back gives every window its own size and place again
+const grown = run(small, { type: "viewport", vw: 1600, vh: 900 });
+for (const id of ["about", "skills"] as const) {
+  const [now, then] = [get(grown, id), get(wide, id)];
+  assert.deepEqual([now.x, now.y, now.w, now.h], [then.x, then.y, then.w, then.h], `${id} did not grow back`);
+}
+// a window opened or moved while small also grows, and stays on screen
+const late = run(small, open("contact"), { type: "move", id: "about", x: 0, y: 0 }, { type: "viewport", vw: 1600, vh: 900 });
+assert.deepEqual([get(late, "contact").w, get(late, "contact").h, get(late, "about").x, get(late, "about").w], [880, 600, 0, 880]);
+reachable(late);
 console.log("wm ok");

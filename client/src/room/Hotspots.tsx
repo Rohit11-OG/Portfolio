@@ -43,6 +43,11 @@ export function HotspotTracker({ manifest, refs }: { manifest: RoomManifest; ref
       el.style.transform = `translate(${(x0 + x1 - w) / 2}px, ${(y0 + y1 - h) / 2}px)`;
       el.style.width = `${w}px`;
       el.style.height = `${h}px`;
+      // the name reads these to stay on screen when the object is partly outside
+      el.style.setProperty("--cx", `${(x0 + x1) / 2}px`);
+      el.style.setProperty("--y", `${(y0 + y1 - h) / 2}px`);
+      const outside = x1 <= 0 || y1 <= 0 || x0 >= size.width || y0 >= size.height;
+      el.style.visibility = outside ? "hidden" : "";
     }
   });
   return null;

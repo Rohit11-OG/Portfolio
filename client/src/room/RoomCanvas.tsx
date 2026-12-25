@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import CameraRig from "./CameraRig";
 import ProjectedRoom from "./ProjectedRoom";
 import type { RoomManifest } from "./manifest";
@@ -25,8 +25,7 @@ function FirstFrame({ onReady }: { onReady(): void }) {
 }
 
 /** Drops to one pixel per pixel when the frame rate stays under 45 for two seconds. */
-function KeepSmooth() {
-  const setDpr = useThree((s) => s.setDpr);
+function KeepSmooth({ onSlow }: { onSlow(): void }) {
   const seen = useRef({ time: 0, frames: 0 });
   useFrame((_, dt) => {
     if (dt > 0.25) return; // tab switch or load hitch
@@ -34,7 +33,7 @@ function KeepSmooth() {
     s.time += dt;
     s.frames++;
     if (s.time < 2) return;
-    if (s.frames / s.time < 45) setDpr(1);
+    if (s.frames / s.time < 45) onSlow();
     s.time = s.frames = 0;
   });
   return null;
@@ -44,6 +43,7 @@ export default function RoomCanvas({
   manifest, phase, filmFrame, filmVisible, lampOn, onReady, onLost, children,
 }: Props) {
   const [hidden, setHidden] = useState(document.hidden);
+  const [maxDpr, setMaxDpr] = useState(1.5);
   useEffect(() => {
     const update = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", update);
@@ -54,7 +54,7 @@ export default function RoomCanvas({
     <Canvas
       flat
       aria-hidden="true"
-      dpr={[1, 1.5]}
+      dpr={[1, maxDpr]}
       frameloop={phase === "os" || hidden ? "never" : "always"}
       gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
       camera={{ near: 0.05, far: 50, fov: manifest.vfov, position: manifest.path[0].pos }}
@@ -68,7 +68,7 @@ export default function RoomCanvas({
         <ProjectedRoom manifest={manifest} lampOn={lampOn} depthOnly={filmVisible} />
         {children}
         <FirstFrame onReady={onReady} />
-        <KeepSmooth />
+        <KeepSmooth onSlow={() => setMaxDpr(1)} />
       </Suspense>
     </Canvas>
   );

@@ -271,6 +271,7 @@ export default function ChatPanel({ className = "" }: { className?: string }) {
         />
         <button
           onClick={handleSend}
+          aria-label="Send message"
           disabled={!input.trim()}
           style={{
             width: 40,

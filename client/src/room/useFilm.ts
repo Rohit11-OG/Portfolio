@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FILM_FPS } from "./manifest";
 import type { RoomPhase } from "./phase";
 
 const SETTLE_MS = 150; // lets the camera drift return to the path before the film starts
 const GIVE_UP_MS = 4000;
+const WAITING_MS = 500;
 
 /**
  * Plays the zoom film for the current phase and reports where the camera is along its path.
@@ -13,11 +14,13 @@ export function useFilm(phase: RoomPhase, frames: number, onDone: () => void) {
   const inRef = useRef<HTMLVideoElement>(null);
   const outRef = useRef<HTMLVideoElement>(null);
   const visible = useRef(false);
+  const [waiting, setWaiting] = useState(false); // the film is late, so the visitor needs a sign that the click worked
   const phaseRef = useRef(phase);
   phaseRef.current = phase;
 
   useEffect(() => {
     visible.current = false;
+    setWaiting(false);
     if (phase !== "zooming-in" && phase !== "zooming-out") return;
     const video = (phase === "zooming-in" ? inRef : outRef).current!;
     // The other film rewinds only now. Until here its last frame is what shows behind RohitOS as it fades.
@@ -30,12 +33,15 @@ export function useFilm(phase: RoomPhase, frames: number, onDone: () => void) {
       onDone();
     };
     const show = () => {
-      if (video.currentTime > 0) visible.current = true;
+      if (video.currentTime === 0) return;
+      visible.current = true;
+      setWaiting(false);
     };
     const start = setTimeout(() => {
       if (video.error) return finish();
       video.play().catch(finish);
     }, SETTLE_MS);
+    const late = setTimeout(() => setWaiting(video.currentTime === 0), WAITING_MS);
     const giveUp = setTimeout(finish, GIVE_UP_MS);
     video.addEventListener("timeupdate", show);
     video.addEventListener("playing", show);
@@ -44,6 +50,7 @@ export function useFilm(phase: RoomPhase, frames: number, onDone: () => void) {
     return () => {
       finished = true;
       clearTimeout(start);
+      clearTimeout(late);
       clearTimeout(giveUp);
       video.removeEventListener("timeupdate", show);
       video.removeEventListener("playing", show);
@@ -73,5 +80,5 @@ export function useFilm(phase: RoomPhase, frames: number, onDone: () => void) {
     return visible.current || (phaseRef.current.startsWith("zooming") && !!v && v.currentTime > 0);
   }, []);
 
-  return { inRef, outRef, filmFrame, filmVisible };
+  return { inRef, outRef, filmFrame, filmVisible, waiting };
 }

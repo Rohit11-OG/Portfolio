@@ -7,6 +7,8 @@ export interface Win {
   y: number;
   w: number;
   h: number;
+  /** Place and size asked for. x, y, w and h are what fits the browser right now. */
+  want: { x: number; y: number; w: number; h: number };
   z: number;
   min: boolean;
   max: boolean;
@@ -63,10 +65,11 @@ export function wmReducer(s: WM, a: WMAction): WM {
     const { vw, vh } = a;
     if (vw === s.vw && vh === s.vh) return s;
     const wins = s.wins.map((win) => {
-      const w = Math.min(win.w, vw - 2 * GAP);
-      const h = Math.min(win.h, vh - 2 * GAP);
+      const { want } = win;
+      const w = Math.min(want.w, vw - 2 * GAP);
+      const h = Math.min(want.h, vh - 2 * GAP);
       const wasInView = win.x >= 0 && win.x + win.w <= s.vw && win.y + win.h <= s.vh;
-      const at = wasInView ? inView(win.x, win.y, w, h, vw, vh) : inReach(win.x, win.y, w, vw, vh);
+      const at = wasInView ? inView(want.x, want.y, w, h, vw, vh) : inReach(want.x, want.y, w, vw, vh);
       return { ...win, ...at, w, h };
     });
     return { wins, vw, vh };
@@ -81,7 +84,8 @@ export function wmReducer(s: WM, a: WMAction): WM {
     const h = Math.min(a.h, s.vh - 2 * GAP);
     const step = (s.wins.length % 5) * CASCADE;
     const at = inView((s.vw - w) / 2 + step, (s.vh - h) / 2 + step, w, h, s.vw, s.vh);
-    return { ...s, wins: [...s.wins, { id: a.id, ...at, w, h, z, min: false, max: false, group: a.group, asked: 1 }] };
+    const want = { ...at, w: a.w, h: a.h };
+    return { ...s, wins: [...s.wins, { id: a.id, ...at, w, h, want, z, min: false, max: false, group: a.group, asked: 1 }] };
   }
 
   if (!win) return s;
@@ -94,7 +98,10 @@ export function wmReducer(s: WM, a: WMAction): WM {
       return patch(s, a.id, { min: true });
     case "toggleMax":
       return patch(s, a.id, { z, max: !win.max });
-    case "move":
-      return win.max ? s : patch(s, a.id, inReach(a.x, a.y, win.w, s.vw, s.vh));
+    case "move": {
+      if (win.max) return s;
+      const at = inReach(a.x, a.y, win.w, s.vw, s.vh);
+      return patch(s, a.id, { ...at, want: { ...win.want, ...at } });
+    }
   }
 }

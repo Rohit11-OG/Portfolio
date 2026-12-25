@@ -3,12 +3,15 @@ import { Github, Linkedin, Mail, Download, Sparkles } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import TypewriterRoles from "./TypewriterRoles";
 import { canRender3D, readEnv } from "@/lib/canRunRoom";
+import RoomBoundary from "@/room/RoomBoundary";
 
 const ThreeDElement = lazy(() => import("./ThreeDElement"));
 const ThreeBackground = lazy(() => import("./ThreeBackground"));
 
 export default function HeroSection() {
-  const [show3D] = useState(() => canRender3D(readEnv()));
+  const [show3D, setShow3D] = useState(() => canRender3D(readEnv()));
+  // the text must survive a 3D file that does not load or a graphics card that is gone
+  const drop3D = () => setShow3D(false);
 
   const scrollToContact = () => {
     const element = document.querySelector("#contact");
@@ -28,9 +31,11 @@ export default function HeroSection() {
     <section className="min-h-screen relative overflow-hidden">
       {/* 3D Background */}
       {show3D && (
-        <Suspense fallback={null}>
-          <ThreeBackground />
-        </Suspense>
+        <RoomBoundary onFail={drop3D}>
+          <Suspense fallback={null}>
+            <ThreeBackground />
+          </Suspense>
+        </RoomBoundary>
       )}
       
       {/* Background gradient overlay */}
@@ -139,9 +144,11 @@ export default function HeroSection() {
           {/* Right 3D Element */}
           <div className="relative h-96 lg:h-[500px] flex items-center justify-center">
             {show3D && (
-              <Suspense fallback={null}>
-                <ThreeDElement />
-              </Suspense>
+              <RoomBoundary onFail={drop3D}>
+                <Suspense fallback={null}>
+                  <ThreeDElement />
+                </Suspense>
+              </RoomBoundary>
             )}
           </div>
         </div>

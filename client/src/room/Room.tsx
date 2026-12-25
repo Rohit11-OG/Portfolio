@@ -54,7 +54,6 @@ function LoadedRoom({ manifest, onReady, onFail, onPhase }: Props & { manifest: 
   const buttons: HotspotRefs = useRef({});
 
   const filmDone = useCallback(() => dispatch({ type: "filmDone" }), []);
-  const back = useCallback(() => dispatch({ type: "back" }), []);
   const film = useFilm(phase, manifest.path.length, filmDone);
 
   useEffect(() => onPhase(phase), [phase, onPhase]);
@@ -65,6 +64,14 @@ function LoadedRoom({ manifest, onReady, onFail, onPhase }: Props & { manifest: 
     if (previous.current === "zooming-out" && phase === "idle") buttons.current[lastPicked.current]?.focus({ preventScroll: true });
     previous.current = phase;
   }, [phase]);
+
+  // RohitOS needs no WebGL, so losing it there only matters on the way back to the room
+  const contextLost = useRef(false);
+  const lost = useCallback(() => {
+    if (previous.current === "os") contextLost.current = true;
+    else onFail();
+  }, [onFail]);
+  const back = useCallback(() => (contextLost.current ? onFail() : dispatch({ type: "back" })), [onFail]);
 
   const pick = (id: HotspotId) => {
     if (id === "network") return setBurst((n) => n + 1);
@@ -96,7 +103,7 @@ function LoadedRoom({ manifest, onReady, onFail, onPhase }: Props & { manifest: 
         filmVisible={film.filmVisible}
         lampOn={lampOn || phase !== "idle"}
         onReady={markReady}
-        onLost={onFail}
+        onLost={lost}
       >
         <Network net={manifest.net} burst={burst} />
         <Fans fans={manifest.fans} boost={boost} />
@@ -105,6 +112,11 @@ function LoadedRoom({ manifest, onReady, onFail, onPhase }: Props & { manifest: 
         <Glow bulbs={manifest.bulbs} eyes={manifest.eyes} />
         <HotspotTracker manifest={manifest} refs={buttons} />
       </RoomCanvas>
+      {phase === "zooming-in" && film.waiting && (
+        <p role="status" className="pointer-events-none absolute inset-x-0 bottom-9 text-center text-base text-white/90 [text-shadow:0_1px_8px_#000]">
+          Powering on…
+        </p>
+      )}
       <Hotspots manifest={manifest} refs={buttons} active={ready && phase === "idle"} onPick={pick} />
       {ready && (
         <Suspense fallback={null}>
